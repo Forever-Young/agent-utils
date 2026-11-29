@@ -38,6 +38,9 @@ Then `agtermctl hooks reload`. Undo: delete the line and reload.
 - Restart commands you set yourself are never touched. Nothing is typed into panes and
   no conversation is resumed by `sync` itself.
 
+A pinned pane skips the startup menu only on the automatic first prompt, since it resumes by
+itself. Typing `agents` in it always shows the menu, for example when the resume failed.
+
 ## Panes `sync` cannot find
 
 ```sh

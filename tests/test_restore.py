@@ -79,6 +79,29 @@ class RestoreTests(unittest.TestCase):
         self.assertFalse(restart_pinned(tree,'T2'))
         self.assertFalse(restart_pinned({},'T1'))
 
+    def test_typed_agents_shows_menu_in_pinned_pane_but_hook_skips_it(self):
+        import os,json,tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from agent_utils.agterm import startup as st
+        tree={'workspaces':[{'sessions':[{'id':'T1','restoreCommand':'x AGTERM_UTILS_RECORD=r'}]}]}
+        data={'version':1,'windows':[{'name':'W','default_agent':'claude','projects':[{'id':'p','name':'P','roots':['/tmp']}]}]}
+        with tempfile.TemporaryDirectory() as d:
+            config=Path(d)/'c.json';config.write_text(json.dumps(data))
+            env={'AGTERM_ENABLED':'1','AGTERM_WINDOW_ID':'W1','AGTERM_SESSION_ID':'T1'}
+            fake=type('A',(),{'call':lambda self,*a,**k:tree if a[0]=='tree' else []})()
+            class Shown(Exception):pass
+            for handoff,menu in (('1',False),('',True)):
+                with self.subTest(handoff=handoff),patch.dict(os.environ,{**env,'AGTERM_UTILS_STARTUP_HANDOFF':handoff}),\
+                     patch('agent_utils.cli.Agterm',return_value=fake),patch('agent_utils.agterm.placement.place_once'),\
+                     patch('agent_utils.agterm.startup.plain_shell',side_effect=SystemExit(0)) as shell,\
+                     patch('agent_utils.agterm.startup.resolve',return_value=None),\
+                     patch('agent_utils.cli.pick',side_effect=Shown) as pick:
+                    try:st.startup(config)
+                    except (Shown,SystemExit):pass
+                    self.assertEqual(pick.called,menu)
+                    self.assertEqual(shell.called,not menu)
+
     def test_kiro_conversation_discovered_from_lease_of_descendant_process(self):
         from pathlib import Path
         home=Path(self.dir.name);leases=home/'.kiro/session-leases';leases.mkdir(parents=True)

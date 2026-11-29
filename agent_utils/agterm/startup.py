@@ -158,7 +158,9 @@ def startup(config):
         if os.environ.get('AGTERM_ENABLED')=='1' and os.environ.get('AGTERM_WINDOW_ID'):
             from .placement import place_once
             place_once(ag,os.environ['AGTERM_WINDOW_ID'],os.environ.get('AGTERM_SESSION_ID'),data.get('new_session_position','default'))
-        if restart_pinned(tree,os.environ.get('AGTERM_SESSION_ID')):return plain_shell()
+        # Only the automatic first-prompt hook skips the menu for a pinned pane. A typed
+        # `agents` always shows it, so a pane whose resume failed is not stuck on a shell.
+        if os.environ.get('AGTERM_UTILS_STARTUP_HANDOFF')=='1' and restart_pinned(tree,os.environ.get('AGTERM_SESSION_ID')):return plain_shell()
         selected=resolve(data,tree,os.environ.get('AGTERM_WORKSPACE_ID'),os.environ.get('AGTERM_SESSION_ID'),Path.cwd())
         auto_project=selected is not None
         step='project' if selected is None else 'provider'

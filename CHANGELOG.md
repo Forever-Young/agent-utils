@@ -3,6 +3,13 @@
 All notable changes to this project are listed here, newest first. Each release's section is
 used as the notes of its GitHub release (`scripts/release.py`).
 
+## [0.1.6] - 2026-11-29
+
+### Fixed
+- A typed `agents` in a pane that still had a restart pin printed nothing and just opened a new shell,
+  for example after a resume failed and left a plain shell. Only the automatic first-prompt hook skips
+  the menu for a pinned pane now; a typed `agents` always shows the project and agent menu.
+
 ## [0.1.5] - 2026-11-27
 
 ### Added
