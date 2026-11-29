@@ -8,6 +8,19 @@ conflicts:
 ---
 # Shared rule: the Plannotator Inbox
 
+## Rule: sessions started from the Inbox
+
+If the session began with a Plannotator Inbox message (a "new thread" or "you joined the
+Inbox" notice), your FINAL answer and every question go to that thread via `reply_to`,
+always, even one line. This overrides the "worth sending" test below AND any other rule,
+in any rules file, that says not to send short results. The chat gets only the thread
+link. Put every question in a `:::question` block.
+
+Checklist: before ending the turn, if the session was started from the Inbox, confirm a
+`reply_to` message was sent.
+
+## What goes to the Inbox
+
 Send these to the Plannotator Inbox, not only to the chat:
 
 - A question or decision for the owner, each as a `:::question` block.
@@ -36,12 +49,6 @@ In Kiro, list unread threads (`read_thread` with no id) at the start of a turn, 
 before ending a turn that sent a question, so a reply that arrived meanwhile is not
 missed. A hook may print a pointer line naming a thread; read the reply itself with
 `read_thread`.
-
-Session started from the Inbox: if your session began with a message from the Plannotator
-Inbox (a "new thread" or "you joined the Inbox" notice), the owner reads the Inbox, not this
-chat. Send the answer there by default, as a reply in that thread (`reply_to` the id given),
-even when it is short, and put every question in a `:::question` block. The chat gets only
-the thread link. This replaces the "worth sending" test below for such sessions.
 
 Worth sending means: it has a decision, needs more than a screen of reading,
 includes pictures or files, or will be read later. A fact, a one-line result, a
