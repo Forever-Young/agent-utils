@@ -165,6 +165,25 @@ def sent_threads(payload):
     return [t for t in dict.fromkeys(found) if SAFE_ID.match(t)]
 
 
+MCP_WRITE = re.compile(r'(^|[_/@])plannotator[_-]inbox[_/](send_message|submit_guide|card)$')
+SHELL_WRITE = re.compile(r'\binbox\s+call\b[^\n|;&]*\b(send_message|submit_guide|card)\b')
+
+
+def wrote_to_inbox(payload):
+    """Thread ids a Post Tool Use payload created or updated through send_message, submit_guide or card.
+
+    None when the call is not an Inbox write; a list (possibly empty when the response names no thread) otherwise."""
+    if not isinstance(payload, dict):
+        return None
+    name, args, response = payload.get('tool_name'), payload.get('tool_input'), payload.get('tool_response')
+    shell = isinstance(args, dict) and isinstance(args.get('command'), str) and SHELL_WRITE.search(args['command'])
+    if not ((isinstance(name, str) and MCP_WRITE.search(name)) or shell):
+        return None
+    text = response if isinstance(response, str) else json.dumps(response) if response is not None else ''
+    found = MCP_THREAD.findall(text) + JSON_THREAD.findall(text)
+    return [t for t in dict.fromkeys(found) if SAFE_ID.match(t)]
+
+
 def connect(session_id, thread_id, at=None):
     if not (session_id and SAFE_ID.match(session_id) and thread_id and SAFE_ID.match(thread_id)):
         return

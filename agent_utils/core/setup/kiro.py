@@ -19,7 +19,7 @@ def build(script):
         hook('agterm-active-prompt', 'UserPromptSubmit', 'active'), hook('agterm-active-tool', 'PostToolUse', 'active'),
         hook('agterm-completed', 'Stop', 'completed'),
         hook('agterm-inbox-start', 'SessionStart', 'session-start'), hook('agterm-inbox-end', 'SessionEnd', 'session-end'),
-        hook('agterm-inbox-learn', 'PostToolUse', 'inbox-learn'), hook('agterm-inbox-prompt', 'UserPromptSubmit', 'inbox-check'),
+        hook('agterm-inbox-learn', 'PostToolUse', 'inbox-learn'), hook('agterm-inbox-companion', 'PostToolUse', 'inbox-companion'), hook('agterm-inbox-prompt', 'UserPromptSubmit', 'inbox-check'),
         hook('agterm-inbox-stop', 'Stop', 'inbox-check')]}
 
 

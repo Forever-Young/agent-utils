@@ -1,9 +1,10 @@
 """Kiro CLI hook: mirror permission prompts and activity into the agterm session.
 
 Also sends an ntfy event for attention/completed when `agents admin notify` is enabled.
-Usage: kiro_hook.py attention|active|completed|session-start|session-end|inbox-learn|inbox-check.
+Usage: kiro_hook.py attention|active|completed|session-start|session-end|inbox-learn|inbox-check|inbox-companion.
 The agterm actions are a silent no-op outside agterm. Only `inbox-check` prints: one
-pointer line per unread Inbox reply (ids only, never reply text). Never raises, always
+pointer line per unread Inbox reply (ids only, never reply text); `inbox-companion` prints one
+reminder after an Inbox write (send_message, submit_guide, card) when AGTERM_ENABLED=1. Never raises, always
 exits 0 (a PermissionRequest hook that prints nothing leaves Kiro's normal prompt in place).
 """
 import json
@@ -35,7 +36,7 @@ def extra(args):
     return out
 
 
-INBOX = ('session-start', 'session-end', 'inbox-learn', 'inbox-check')
+INBOX = ('session-start', 'session-end', 'inbox-learn', 'inbox-check', 'inbox-companion')
 
 
 def inbox(action, data):
@@ -47,6 +48,12 @@ def inbox(action, data):
     if action == 'session-start':relay.register(sid, cwd)
     elif action == 'session-end':relay.unregister(sid)
     elif action == 'inbox-learn':relay.learn(sid, data)
+    elif action == 'inbox-companion':
+        threads = relay.wrote_to_inbox(data) if os.environ.get('AGTERM_ENABLED') == '1' else None
+        if threads is not None:
+            print('Inbox write done: open the companion page for %s now (agtermctl session overlay open --companion, see the '
+                  'rule "open Inbox threads in agterm"). A missing page is a failure.'
+                  % (('thread ' + ', '.join(threads)) if threads else 'this thread'))
     else:
         lines = relay.notice(sid, cwd)
         if lines:print('\n'.join(lines))

@@ -104,7 +104,7 @@ runtime stay. It warns when `agents` on PATH comes from Homebrew.
 ### `agent_utils.core.setup.kiro`
 
 Wrapper: `scripts/configure-kiro.py`.
-Writes the managed [Kiro CLI](https://kiro.dev) hook file `~/.kiro/hooks/agterm-utils-attention.json`, which runs the installed `agent_utils/agterm/kiro_hook.py`: attention on `PermissionRequest` (needs Kiro CLI 3.4.0+), active on prompt submit and tool use, completed on `Stop`, plus the Inbox reply hooks (`SessionStart`, `SessionEnd`, `inbox-learn`, `inbox-check`).
+Writes the managed [Kiro CLI](https://kiro.dev) hook file `~/.kiro/hooks/agterm-utils-attention.json`, which runs the installed `agent_utils/agterm/kiro_hook.py`: attention on `PermissionRequest` (needs Kiro CLI 3.4.0+), active on prompt submit and tool use, completed on `Stop`, plus the Inbox reply hooks (`SessionStart`, `SessionEnd`, `inbox-learn`, `inbox-check`) and `inbox-companion`, which after an Inbox write (`send_message`, `submit_guide`, `card`) inside agterm prints a reminder to open the companion page.
 Restart Kiro sessions afterwards.
 
 ```sh

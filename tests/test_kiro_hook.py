@@ -48,7 +48,7 @@ class KiroHookTests(unittest.TestCase):
         self.assertEqual(self.install('--apply').returncode,0)
         cfg=json.loads(target.read_text());self.assertEqual(cfg['version'],'v1')
         got={h['trigger']:h['action']['command'] for h in cfg['hooks'] if h['name'].startswith('agterm-') and 'inbox' not in h['name']}
-        self.assertEqual({h['name'] for h in cfg['hooks'] if 'inbox' in h['name']},{'agterm-inbox-start','agterm-inbox-end','agterm-inbox-learn','agterm-inbox-prompt','agterm-inbox-stop'})
+        self.assertEqual({h['name'] for h in cfg['hooks'] if 'inbox' in h['name']},{'agterm-inbox-start','agterm-inbox-end','agterm-inbox-learn','agterm-inbox-companion','agterm-inbox-prompt','agterm-inbox-stop'})
         self.assertEqual(set(got),{'PermissionRequest','UserPromptSubmit','PostToolUse','Stop'})
         self.assertTrue(got['PermissionRequest'].endswith('agent_utils/agterm/kiro_hook.py attention'))
         self.install('--apply');self.assertEqual(list(target.parent.glob('*.backup-*')),[])

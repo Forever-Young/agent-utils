@@ -35,6 +35,15 @@ class SnippetTests(unittest.TestCase):
                        'In Kiro, list unread threads'):
             self.assertIn(phrase, ' '.join(text.split()))
 
+    def test_companion_rule_is_strict_and_covers_every_inbox_write(self):
+        lib = sn.library([sn.LIBRARY])
+        text = ' '.join(sn.render(lib['inbox-agterm-companion'], {}).split())
+        for phrase in ('`send_message`, `submit_guide` and `card`', '[ "$AGTERM_ENABLED" = 1 ] && agtermctl',
+                       'counts as a failure, the same as a missing `reply_to`', 'Do not judge whether the page is worthwhile',
+                       'the exact id of the thread'):
+            self.assertIn(phrase, text)
+        self.assertIn('companion page was opened', ' '.join(sn.render(lib['inbox-policy'], {}).split()))
+
     def test_add_keeps_outside_text_and_is_ok(self):
         text, actions = sn.change('# Mine\n\nHand text.\n', self.lib, self.vals, add=['a', 'b'])
         self.assertTrue(text.startswith('# Mine\n\nHand text.\n\n<!-- agent-utils-snippet:start id=a'))

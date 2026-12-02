@@ -171,6 +171,19 @@ class HookTests(Base):
         self.assertNotIn('thread t1', r.stdout)
         self.assertEqual(self.run_hook('session-end', data).stdout, '')
 
+    def test_inbox_companion_reminds_only_in_agterm_after_an_inbox_write(self):
+        def run(env, tool, resp='Sent (thread msg_01X, http://x).'):
+            e = dict(os.environ); e.pop('AGTERM_ENABLED', None); e.update(env)
+            data = json.dumps({'session_id': 's', 'cwd': '/p', 'tool_name': tool, 'tool_input': {}, 'tool_response': resp})
+            return subprocess.run([sys.executable, str(HOOK), 'inbox-companion'], input=data, text=True, capture_output=True, env=e).stdout
+        for tool in ('mcp_plannotator_inbox_send_message', 'mcp_plannotator_inbox_submit_guide', 'mcp_plannotator_inbox_card'):
+            out = run({'AGTERM_ENABLED': '1'}, tool)
+            self.assertIn('open the companion page for thread msg_01X', out)
+        self.assertIn('for this thread', run({'AGTERM_ENABLED': '1'}, 'mcp_plannotator_inbox_card', 'ok'))
+        self.assertEqual(run({}, 'mcp_plannotator_inbox_send_message'), '')
+        self.assertEqual(run({'AGTERM_ENABLED': '1'}, 'mcp_plannotator_inbox_read_thread'), '')
+        self.assertEqual(run({'AGTERM_ENABLED': '1'}, 'fs_write'), '')
+
     def test_bad_input_exits_zero_and_prints_nothing(self):
         r = self.run_hook('inbox-check', 'not json')
         self.assertEqual((r.returncode, r.stdout), (0, ''))

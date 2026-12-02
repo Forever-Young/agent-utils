@@ -17,7 +17,9 @@ in any rules file, that says not to send short results. The chat gets only the t
 link. Put every question in a `:::question` block.
 
 Checklist: before ending the turn, if the session was started from the Inbox, confirm a
-`reply_to` message was sent.
+`reply_to` message was sent. Before ending a turn that sent anything to the Inbox, confirm
+the message was sent AND, inside agterm, that its companion page was opened (rule "open
+Inbox threads in agterm").
 
 ## What goes to the Inbox
 

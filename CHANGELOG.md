@@ -3,6 +3,17 @@
 All notable changes to this project are listed here, newest first. Each release's section is
 used as the notes of its GitHub release (`scripts/release.py`).
 
+## [0.1.7] - 2026-11-30
+
+### Changed
+- Snippet `inbox-agterm-companion` is stricter: every Inbox write (`send_message`, `submit_guide`,
+  `card`) inside agterm is followed by opening its companion page, and a missing page counts as a
+  failure. `inbox-policy` adds the same check to its end-of-turn checklist.
+
+### Added
+- Kiro hook `inbox-companion` (in `scripts/configure-kiro.py`): after an Inbox write inside agterm it
+  prints a reminder to open the companion page. Run `scripts/configure-kiro.py --apply` to add it.
+
 ## [0.1.6] - 2026-11-29
 
 ### Fixed

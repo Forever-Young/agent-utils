@@ -84,7 +84,7 @@ These ship with agent-utils in [`agent_utils/core/snippet_library/`](../../agent
 | --- | --- | --- |
 | [Commit conventions](../../agent_utils/core/snippet_library/commit-conventions.md) | Run the checks first, one focused change per commit, say why in the body, keep other people's uncommitted work. | off |
 | [Visible confirmation questions](../../agent_utils/core/snippet_library/confirmation-questions.md) | A question that blocks work goes on its own last line, starts with a warning sign and is bold. | on |
-| [Open Inbox threads in agterm](../../agent_utils/core/snippet_library/inbox-agterm-companion.md) | Inside agterm, show each Inbox thread you wait on as a companion page of your own session. | on |
+| [Open Inbox threads in agterm](../../agent_utils/core/snippet_library/inbox-agterm-companion.md) | Inside agterm, every Inbox write is followed by opening its thread as a companion page of your own session. | on |
 | [Plannotator Inbox policy](../../agent_utils/core/snippet_library/inbox-policy.md) | Questions, long reports and long code go to the Plannotator Inbox; no blocking review sessions. | on |
 | [Inbox links](../../agent_utils/core/snippet_library/inbox-links.md) | Always give the Inbox thread link in the chat, preferring a stable address your local instructions name. | off |
 | [Privacy in repositories](../../agent_utils/core/snippet_library/privacy-in-repos.md) | No credentials, user paths, customer names or real transcripts in source, tests or history; no pushing unless asked. | off |
