@@ -144,20 +144,29 @@ def newer(reply, since):
 
 # ---------------------------------------------------------------- connections
 
-MCP_SEND = re.compile(r'(^|[_/@])plannotator[_-]inbox[_/]send_message$')
-MCP_THREAD = re.compile(r'\(thread (msg_[A-Za-z0-9]+)')
+MCP_SEND = re.compile(r'(^|[_/@:])plannotator[_-]inbox[_/:]+send_message$')
+MCP_THREAD = re.compile(r'\bthread (msg_[A-Za-z0-9]+)|#thread=(msg_[A-Za-z0-9]+)')
 JSON_THREAD = re.compile(r'"thread_id"\s*:\s*"(msg_[A-Za-z0-9]+)"')
 SHELL_SEND = re.compile(r'\binbox\s+call\b[^\n|;&]*\bsend_message\b')
+
+
+def tool_name(payload):
+    """The called tool's name. Kiro 3 runs deferred MCP tools through a `tool_call` wrapper whose
+    input names the real tool (`tool::server::tool`); that id is used then."""
+    name, args = payload.get('tool_name'), payload.get('tool_input')
+    if isinstance(args, dict) and isinstance(args.get('tool_id'), str):
+        return args['tool_id']
+    return name
 
 
 def sent_threads(payload):
     """Thread ids a Post Tool Use payload shows this session sending into."""
     if not isinstance(payload, dict):
         return []
-    name, args, response = payload.get('tool_name'), payload.get('tool_input'), payload.get('tool_response')
+    name, args, response = tool_name(payload), payload.get('tool_input'), payload.get('tool_response')
     text = response if isinstance(response, str) else json.dumps(response) if response is not None else ''
     if isinstance(name, str) and MCP_SEND.search(name):
-        found = MCP_THREAD.findall(text) + JSON_THREAD.findall(text)
+        found = [a or b for a, b in MCP_THREAD.findall(text)] + JSON_THREAD.findall(text)
     elif isinstance(args, dict) and isinstance(args.get('command'), str) and SHELL_SEND.search(args['command']):
         found = JSON_THREAD.findall(text)
     else:
@@ -165,7 +174,7 @@ def sent_threads(payload):
     return [t for t in dict.fromkeys(found) if SAFE_ID.match(t)]
 
 
-MCP_WRITE = re.compile(r'(^|[_/@])plannotator[_-]inbox[_/](send_message|submit_guide|card)$')
+MCP_WRITE = re.compile(r'(^|[_/@:])plannotator[_-]inbox[_/:]+(send_message|submit_guide|card)$')
 SHELL_WRITE = re.compile(r'\binbox\s+call\b[^\n|;&]*\b(send_message|submit_guide|card)\b')
 
 
@@ -175,12 +184,12 @@ def wrote_to_inbox(payload):
     None when the call is not an Inbox write; a list (possibly empty when the response names no thread) otherwise."""
     if not isinstance(payload, dict):
         return None
-    name, args, response = payload.get('tool_name'), payload.get('tool_input'), payload.get('tool_response')
+    name, args, response = tool_name(payload), payload.get('tool_input'), payload.get('tool_response')
     shell = isinstance(args, dict) and isinstance(args.get('command'), str) and SHELL_WRITE.search(args['command'])
     if not ((isinstance(name, str) and MCP_WRITE.search(name)) or shell):
         return None
     text = response if isinstance(response, str) else json.dumps(response) if response is not None else ''
-    found = MCP_THREAD.findall(text) + JSON_THREAD.findall(text)
+    found = [a or b for a, b in MCP_THREAD.findall(text)] + JSON_THREAD.findall(text)
     return [t for t in dict.fromkeys(found) if SAFE_ID.match(t)]
 
 

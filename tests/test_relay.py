@@ -80,6 +80,13 @@ class ConnectTests(Base):
                    'tool_response': 'Sent to the Plannotator Inbox (thread msg_01ABC, http://localhost:1/#thread=msg_01ABC).'}
         self.assertEqual(relay.sent_threads(payload), ['msg_01ABC'])
 
+    def test_wrapped_deferred_send_connects_the_thread(self):
+        payload = {'tool_name': 'tool_call',
+                   'tool_input': {'tool_id': 'tool::plannotator-inbox::send_message', 'arguments': {'body': 'x'}},
+                   'tool_response': 'Sent to the Plannotator Inbox, thread msg_01ABC: http://localhost:1/#thread=msg_01ABC'}
+        self.assertEqual(relay.sent_threads(payload), ['msg_01ABC'])
+        self.assertEqual(relay.wrote_to_inbox(payload), ['msg_01ABC'])
+
     def test_shell_send_connects_from_json(self):
         payload = {'tool_name': 'execute_bash', 'tool_input': {'command': "plannotator inbox call send_message - < r.json"},
                    'tool_response': 'Output:\n{"message_id": "msg_2", "thread_id": "msg_01T"}'}
