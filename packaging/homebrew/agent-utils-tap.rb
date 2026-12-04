@@ -6,8 +6,8 @@ class AgentUtils < Formula
 
   desc "Utilities for coding agents: agterm project launch, skills, instructions"
   homepage "https://github.com/Forever-Young/agent-utils"
-  url "https://github.com/Forever-Young/agent-utils/releases/download/v0.1.7/agent-utils-0.1.7.tar.gz"
-  sha256 "8d4b13d8d89b303c294ce1811cdb96e68a1880ec9b509a26c9c7fb40f8cc5e20"
+  url "https://github.com/Forever-Young/agent-utils/releases/download/v0.1.8/agent-utils-0.1.8.tar.gz"
+  sha256 "606746924da375118a5e4fb4049cba679d4047b8bd601b60d37d2477e8a9772c"
   license "MIT"
 
   depends_on "python@3.13"
