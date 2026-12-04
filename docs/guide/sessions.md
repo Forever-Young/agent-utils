@@ -44,6 +44,9 @@ flowchart TD
    `default_agent` comes first unless `agent_order` sets the whole order. Then:
    - **Open / resume coordinator (Claude)**, when Claude is visible. See
      [tasks-and-workers.md](tasks-and-workers.md#the-coordinator).
+   - **Search sessions…**: one filterable list of earlier Claude, Codex, Kiro, Antigravity and OpenCode
+     sessions across agents. The first row switches the scope from this project (default)
+     to all projects. Choosing a session resumes it in its folder and moves the pane into that project's workspace when it is in the same window.
    - **Plain shell**: a login shell in the project's first root.
 3. **Root.** [Kiro CLI](https://kiro.dev), OpenCode and Pi accept one root. For a project with several
    roots the chooser asks which one to use this time; the configuration is not changed.

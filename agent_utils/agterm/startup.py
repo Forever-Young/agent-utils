@@ -67,12 +67,15 @@ def ordered_agents(available,default,order=None):
     return result
 
 
+SEARCH='search'
+
+
 def startup_choices(default,data=None,order=None):
     from ..cli import AGENTS,AGENT_NAMES
     available=visible_agents(data) if data is not None else list(AGENTS)
     agents=ordered_agents(available,default,order)
     choices=[(AGENT_NAMES[agent],agent) for agent in agents]
-    return choices+[('Plain shell',None)]
+    return choices+[('Search sessions…',SEARCH),('Plain shell',None)]
 
 
 def pick_provider(title,default,data,config,dry=False,order=None,back=False):
@@ -145,7 +148,7 @@ def startup(config):
     from ..cli import BACK,Agterm,load,pick,projects,agent_argv,agent_executable,with_provider_launch_args
     try:
         data=load(config)
-        tree={}
+        tree={};ag=None
         if os.environ.get('AGTERM_ENABLED')=='1':
             window=os.environ.get('AGTERM_WINDOW_ID')
             if window:
@@ -175,6 +178,19 @@ def startup(config):
                 order=project.get('agent_order',window.get('agent_order'))
                 choice=pick_provider(project['name'],default,data,config,order=order,back=not auto_project)
                 if choice is BACK:step='project';continue
+                if choice==SEARCH:
+                    from .search import search_sessions
+                    found=search_sessions(data,window,project)
+                    if found is None:return plain_shell()
+                    if found is BACK:continue
+                    window,project,agent,ident=found
+                    if ag is not None:
+                        from .search import move_to_workspace
+                        note=move_to_workspace(ag,tree,os.environ.get('AGTERM_SESSION_ID'),os.environ.get('AGTERM_WINDOW_ID'),tree.get('windowName'),window,project)
+                        if note:print(note)
+                    project=with_provider_launch_args(project,load(config))
+                    action=('resume',ident)
+                    break
                 project=base=with_provider_launch_args(project,load(config))
                 if choice is None:
                     os.chdir(Path(project['roots'][0]).expanduser())

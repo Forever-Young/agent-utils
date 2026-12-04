@@ -3,6 +3,14 @@
 All notable changes to this project are listed here, newest first. Each release's section is
 used as the notes of its GitHub release (`scripts/release.py`).
 
+## [0.1.8] - 2026-12-04
+
+### Added
+- **Search sessions…** in the startup provider menu, above Plain shell: one filterable list of
+  earlier Claude, Codex, Kiro, Antigravity and OpenCode sessions. The first row switches the scope
+  from this project (default) to all projects. Choosing a session resumes it in its own folder and,
+  inside agterm, first moves the pane into that project's workspace (same window only).
+
 ## [0.1.7] - 2026-11-30
 
 ### Changed

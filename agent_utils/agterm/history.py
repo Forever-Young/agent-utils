@@ -118,6 +118,44 @@ def claude_history(roots,limit,home=None):
     return result
 
 
+def kiro_history(roots,limit):
+    """Saved Kiro sessions under any of roots, via its own list command (metadata only)."""
+    roots={str(Path(r).expanduser().resolve()) for r in roots}
+    reply=subprocess.run([shutil.which('kiro-cli') or 'kiro-cli','chat','--list-sessions','--all-cwds','--format','json'],
+                         capture_output=True,text=True,check=True,timeout=30)
+    envelopes=json.loads(reply.stdout)
+    if not isinstance(envelopes,list):raise ValueError('Unexpected Kiro session list format')
+    result=[]
+    for envelope in envelopes:
+        cwd=envelope.get('cwd')
+        if not isinstance(cwd,str) or str(Path(cwd).resolve()) not in roots:continue
+        for row in envelope.get('sessions',[]):
+            ident=row.get('sessionId')
+            if not isinstance(ident,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,255}',ident):continue
+            if not row.get('messageCount'):continue
+            title=row.get('title')
+            title='Kiro '+ident[:8] if not title or title=='(no title)' else ' '.join(str(title).split())[:80]
+            result.append({'agent':'kiro-cli','conversation_id':ident,'cwd':cwd,'title':title,'updated':row.get('updatedAt') or ''})
+    result.sort(key=lambda r:r['updated'],reverse=True)
+    return result[:limit]
+
+
+_AGY_ROW=re.compile(r'^([0-9a-f]{8}-[0-9a-f-]{27})\s+\S+\s+\S+\s+(\d{4}-\d\d-\d\d \d\d:\d\d)\s+\S+\s+(.*)$')
+
+
+def agy_history(limit):
+    """Antigravity conversations (newest first). Its list has no folder, so they are not project-bound."""
+    reply=subprocess.run([shutil.which('agy') or 'agy','conversations','list','--sort','age','--limit',str(limit)],
+                         capture_output=True,text=True,check=True,timeout=30)
+    result=[]
+    for line in reply.stdout.splitlines():
+        match=_AGY_ROW.match(line.strip())
+        if match:result.append({'agent':'agy','conversation_id':match.group(1),'updated':match.group(2),
+                                'title':match.group(3).strip() or 'Antigravity '+match.group(1)[:8]})
+    result.sort(key=lambda r:r['updated'],reverse=True)
+    return result[:limit] if limit else result
+
+
 def discover(project,args):
     if args.agent and args.agent not in ('claude','codex'):
         raise ValueError('History discovery is not supported for '+args.agent+'; use resume or session bind')

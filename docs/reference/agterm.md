@@ -105,8 +105,11 @@ agents agterm startup
 4. The provider menu lists visible providers (installed and not hidden, or the
    manual enabled list), ordered by `agent_order` or default first, then
    **Provider
-   settings** (opens the settings menu, then returns) and **Plain shell** (a shell
-   in the first root).
+   settings** (opens the settings menu, then returns), **Search sessions…** and
+   **Plain shell** (a shell in the first root). Search lists sessions of every visible
+   Claude, Codex, Kiro, Antigravity and OpenCode provider in one filterable menu; its first row switches
+   the scope between this project (default) and all enabled projects, which adds the
+   project name to each row. Choosing a row resumes it in its own folder and, inside agterm, first moves this pane into that project's workspace (same window only; otherwise it stays and a note is printed).
 5. For `kiro-cli`, `opencode` and `pi` on a project with several roots, a menu
    asks which single root to use for this launch.
 6. The session menu starts with **New session**. Claude, Codex and OpenCode then
@@ -590,7 +593,8 @@ agents agterm dashboard --window Work
 ## Restore
 
 Restart pins are per-pane resume commands stored with `agtermctl session restore`.
-See [restore](../guide/restore.md).
+See [restore](../guide/restore.md). Not live-verified for a real quit, crash or
+reboot.
 
 ### `agents agterm restore`
 
