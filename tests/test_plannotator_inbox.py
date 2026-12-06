@@ -235,7 +235,9 @@ if __name__ == '__main__':
     unittest.main()
 
 
-class ThreadTitleTests(unittest.TestCase):
+class EditApplyTests(unittest.TestCase):
+    """The stop, back up, rewrite, restart and check steps every edit shares, shown on `author`."""
+
     def setUp(self):
         from agent_utils.plannotator import state
         self.state = state
@@ -250,60 +252,57 @@ class ThreadTitleTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def title(self, thread='t1'):
-        return inbox._records(self.file)[thread]['thread_name']
+    def name(self, ident='t1'):
+        return inbox._records(self.file)[ident]['author']['name']
+
+    def edit(self, name, **kw):
+        return self.state.edit('author', 't1', base=self.base, backup_dir=self.backups, message='t1', name=name, **kw)
 
     def test_preview_writes_nothing(self):
         before = self.file.read_text()
-        report = self.state.rename('t1', '  New   title ', base=self.base)
-        self.assertEqual((report['after'], report['applied'], report['message_ids']), ('New title', False, ['t1']))
+        report = self.edit('  New   name ')
+        self.assertEqual((report['after'], report['applied']), ({'name': 'New name'}, False))
         self.assertEqual(self.file.read_text(), before)
 
-    def test_rejects_empty_long_unknown_and_taken_names(self):
+    def test_rejects_empty_and_unknown(self):
         with self.assertRaises(SystemExit):
-            self.state.rename('t1', '   ', base=self.base)
+            self.edit('   ')
         with self.assertRaises(SystemExit):
-            self.state.rename('t1', 'x'*81, base=self.base)
+            self.state.edit('author', 'nope', base=self.base, message='t1', name='a')
         with self.assertRaises(SystemExit):
-            self.state.rename('nope', 'a', base=self.base)
-        with open(self.file, 'a') as stream:
-            stream.write(line(20, 'message', 't2', message('t2', 't2', AGENT, 'x', subject='s', thread_name='Taken')))
-        with self.assertRaises(SystemExit):
-            self.state.rename('t1', 'taken', base=self.base)
+            self.state.edit('title', 't1', base=self.base)
 
     def test_apply_rewrites_every_copy_backs_up_and_keeps_other_lines(self):
         with patch.object(inbox, '_status', side_effect=[{'running': True, 'version': '0.29.0'}, {'running': False}]), \
              patch.object(inbox, 'check', return_value={'healthy': True, 'problems': []}), \
              patch.object(self.state, '_inbox') as run, patch.object(self.state.time, 'sleep'):
-            report = self.state.rename('t1', 'Ünï title', apply=True, base=self.base, backup_dir=self.backups)
+            report = self.edit('Ünï name', apply=True)
         self.assertEqual([c.args for c in run.call_args_list], [('stop',), ('--background',)])
         self.assertTrue(report['applied'] and report['doctor']['healthy'])
-        self.assertEqual(self.title(), 'Ünï title')
+        self.assertEqual(self.name(), 'Ünï name')
         text = self.file.read_text()
-        self.assertEqual(text.count('Ünï title'), 2)  # both copies of t1
+        self.assertEqual(text.count('Ünï name'), 2)  # both copies of t1
         self.assertIn('not json\n', text)
-        self.assertEqual(self.title('t3'), None)
+        self.assertIsNone(self.name('t3'))
         self.assertIn('Plan 3: third', text)
         self.assertEqual(Path(report['backups'][0]).read_text().count('Ünï'), 0)
         for raw in text.splitlines():
             if raw != 'not json':
                 json.loads(raw)
 
-    def test_clear_and_noop(self):
+    def test_stopped_inbox_stays_stopped_and_noop(self):
         with patch.object(inbox, '_status', return_value={'running': False}), patch.object(self.state, '_inbox') as run:
-            self.state.rename('t1', 'Named', apply=True, base=self.base, backup_dir=self.backups)
-            self.assertEqual(self.title(), 'Named')
-            self.assertEqual(run.call_count, 0)  # a stopped Inbox is left stopped
-            self.state.rename('t1', None, apply=True, base=self.base, backup_dir=self.backups)
-        self.assertIsNone(self.title())
-        self.assertFalse(self.state.rename('t1', None, apply=True, base=self.base)['applied'])
+            self.edit('Named', apply=True)
+            self.assertEqual(self.name(), 'Named')
+            self.assertEqual(run.call_count, 0)
+            self.assertFalse(self.edit('Named', apply=True)['applied'])
 
     def test_unchecked_version_proceeds_with_backup_and_note(self):
         with patch.object(inbox, '_status', side_effect=[{'running': True, 'version': '9.9.9'}, {'running': False}]), \
              patch.object(inbox, 'check', return_value={'healthy': True, 'problems': []}), \
              patch.object(self.state, '_inbox'), patch.object(self.state.time, 'sleep'):
-            report = self.state.rename('t1', 'New', apply=True, base=self.base, backup_dir=self.backups)
-        self.assertEqual(self.title(), 'New')
+            report = self.edit('New', apply=True)
+        self.assertEqual(self.name(), 'New')
         self.assertIn('9.9.9 was not checked', report['version_note'])
         self.assertTrue(report['served'] and report['backups'])
 
@@ -313,7 +312,7 @@ class ThreadTitleTests(unittest.TestCase):
              patch.object(self.state, '_inbox'), \
              patch.object(self.state.time, 'sleep'):
             with self.assertRaises(SystemExit):
-                self.state.rename('t1', 'x', apply=True, base=self.base, backup_dir=self.backups)
+                self.edit('x', apply=True)
         self.assertEqual(self.file.read_text(), before)
 
     def test_failure_after_restart_restores_and_warns(self):
@@ -323,19 +322,16 @@ class ThreadTitleTests(unittest.TestCase):
                                                        {'healthy': True, 'problems': []}]), \
              patch.object(self.state, '_inbox') as run, patch.object(self.state.time, 'sleep'):
             with self.assertRaises(SystemExit) as caught:
-                self.state.rename('t1', 'Broken', apply=True, base=self.base, backup_dir=self.backups)
-        self.assertTrue(str(caught.exception).startswith('\u26a0\ufe0f The title edit failed after the restart'))
+                self.edit('Broken', apply=True)
+        self.assertTrue(str(caught.exception).startswith('\u26a0\ufe0f The author edit failed after the restart'))
         self.assertIn('restarted (healthy)', str(caught.exception))
         self.assertEqual(self.file.read_text(), before)
         self.assertEqual([c.args for c in run.call_args_list], [('stop',), ('--background',), ('stop',), ('--background',)])
 
     def test_served_checks_the_change_through_the_api(self):
-        report = {'recipe': 'title', 'thread_id': 't1', 'root': '/nowhere', 'after': 'New'}
-        answer = lambda name: Mock(returncode=0, stdout=json.dumps({'thread': {'thread_id': 't1', 'thread_name': name}}), stderr='')
-        with patch.object(self.state, '_call_read', return_value=answer('New')):
+        report = {'recipe': 'author', 'thread_id': 't1', 'root': '/nowhere'}
+        with patch.object(self.state, '_call_read', return_value=Mock(returncode=0, stderr='', stdout=json.dumps({'thread': {'thread_id': 't1'}}))):
             self.assertEqual(SERVED(report), (True, ''))
-        with patch.object(self.state, '_call_read', return_value=answer('Old')):
-            self.assertFalse(SERVED(report)[0])
         with patch.object(self.state, '_call_read', return_value=Mock(returncode=1, stdout='', stderr='thread_not_found')):
             self.assertIn('thread_not_found', SERVED(report)[1])
         moved = {'recipe': 'move', 'thread_id': 't1', 'root': '/a', 'destination_root': '/b'}
@@ -346,7 +342,7 @@ class ThreadTitleTests(unittest.TestCase):
 
 
 class StateRecipeTests(unittest.TestCase):
-    """subject, reopen, author, withdraw and move on synthetic Inbox files."""
+    """author, withdraw and move on synthetic Inbox files."""
 
     def setUp(self):
         from agent_utils.plannotator import state
@@ -376,20 +372,6 @@ class StateRecipeTests(unittest.TestCase):
              patch.object(inbox, 'check', return_value={'healthy': True, 'problems': []}), \
              patch.object(self.state, '_inbox'), patch.object(self.state.time, 'sleep'):
             return self.state.edit(recipe, thread, apply=True, base=self.base, backup_dir=self.backups, **opts)
-
-    def test_subject_changes_every_copy_of_the_root_only(self):
-        report = self.apply('subject', 't1', subject=' Plan 1:  renamed ')
-        self.assertTrue(report['applied'])
-        self.assertEqual(inbox._records(self.messages)['t1']['subject'], 'Plan 1: renamed')
-        self.assertNotIn('Plan 1: first', self.messages.read_text())
-        self.assertEqual(inbox._records(self.messages)['t2']['subject'], 'Plan 2: second')
-        with self.assertRaises(SystemExit):
-            self.state.edit('subject', 't1', base=self.base, subject='  ')
-
-    def test_reopen_clears_resolved_only_for_resolved_threads(self):
-        self.assertFalse(self.state.edit('reopen', 't1', base=self.base)['changed'])
-        self.apply('reopen', 't4')
-        self.assertIsNone(inbox._records(self.messages)['t4']['resolved_at'])
 
     def test_author_only_for_agent_messages(self):
         self.apply('author', 't3', message='m4', name='Kiro 2', host='kiro')
@@ -427,5 +409,5 @@ class StateRecipeTests(unittest.TestCase):
              patch.object(self.state, '_inbox'), patch.object(self.state.time, 'sleep'), \
              patch.object(self.state.json, 'dumps', side_effect=lambda item, **kw: '{"id": "x"}'):
             with self.assertRaises(SystemExit):
-                self.state.edit('subject', 't1', apply=True, base=self.base, backup_dir=self.backups, subject='New')
+                self.state.edit('author', 't1', apply=True, base=self.base, backup_dir=self.backups, message='t1', name='New')
         self.assertEqual(self.messages.read_text(), before)

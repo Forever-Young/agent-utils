@@ -80,7 +80,7 @@ AGTERM_OPERATIONS = {
     'restore': ['sync', 'snapshot', 'plan', 'pin'],
     'project': ['add', 'edit', 'enable', 'disable', 'move', 'order', 'push-order', 'pull-order'],
     'settings': ['list'],
-    'inbox': ['doctor', 'threads', 'dispatch', 'launches', 'adopt', 'rename', 'subject', 'reopen',
+    'inbox': ['doctor', 'threads', 'dispatch', 'launches', 'adopt',
               'author', 'withdraw', 'move', 'relay'],
 }
 ADMIN_VIA_AGTERM = ('project', 'settings', 'inbox')

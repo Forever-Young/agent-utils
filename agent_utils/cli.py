@@ -317,7 +317,7 @@ def main(argv=None):
     parser.add_argument('--config',default=str(config_path()))
     parser.add_argument('--dry-run',action='store_true')
     parser.add_argument('command',choices=['list','menu','new','ensure','resume','coordinator','bootstrap','doctor','worktree','validate','startup','restore','project','session','task','dashboard','history','gui','settings','inbox','cheatsheet'])
-    parser.add_argument('operation',nargs='?',choices=['add','edit','enable','disable','move','order','push-order','pull-order','list','focus','resume','hide','unhide','archive','unarchive','forget','bind','status','finish','provider-archive','provider-unarchive','provider-delete','rename','sync','snapshot','plan','pin','doctor','threads','dispatch','launches','adopt','subject','reopen','author','withdraw','move','relay'])
+    parser.add_argument('operation',nargs='?',choices=['add','edit','enable','disable','move','order','push-order','pull-order','list','focus','resume','hide','unhide','archive','unarchive','forget','bind','status','finish','provider-archive','provider-unarchive','provider-delete','rename','sync','snapshot','plan','pin','doctor','threads','dispatch','launches','adopt','author','withdraw','move','relay'])
     parser.add_argument('--name');parser.add_argument('--root',action='append',default=[]);parser.add_argument('--add-root',action='append',default=[]);parser.add_argument('--remove-root',action='append',default=[])
     parser.add_argument('--position',type=int);parser.add_argument('--send',action='store_true')
     parser.add_argument('--project');parser.add_argument('--window');parser.add_argument('--agent',choices=AGENTS)
@@ -349,8 +349,7 @@ def main(argv=None):
     parser.add_argument('--auto',action='store_true',help='inbox adopt: adopt every new adoptable launch once (the scheduled job); quiet when there is nothing to do')
     parser.add_argument('--answered',action='store_true',help='inbox: threads whose last message is the person\'s')
     parser.add_argument('--force',action='store_true');parser.add_argument('--fix',action='store_true')
-    parser.add_argument('--subject');parser.add_argument('--message');parser.add_argument('--question');parser.add_argument('--author-host')
-    parser.add_argument('--clear',action='store_true',help='inbox rename: remove the thread title so the subject shows')
+    parser.add_argument('--message');parser.add_argument('--question');parser.add_argument('--author-host')
     parser.add_argument('--once',action='store_true',help='inbox relay: one pass, then exit')
     parser.add_argument('--interval',type=float,default=8,help='inbox relay: seconds between passes')
     parser.add_argument('--idle-seconds',type=float,default=10,help='inbox relay: how long a Kiro session must be idle first')
@@ -367,21 +366,15 @@ def main(argv=None):
             from .plannotator import relay
             return relay.relay(args)
         if args.operation=='doctor':return inbox.doctor(args)
-        if args.operation in ('rename','subject','reopen','author','withdraw','move'):
+        if args.operation in ('author','withdraw','move'):
             from .plannotator import state
             if len(args.thread)!=1:parser.error('inbox %s needs exactly one --thread'%args.operation)
-            apply=args.yes and not args.dry_run
-            if args.operation=='rename':
-                if args.clear==(args.name is not None):parser.error('inbox rename needs --name TITLE or --clear')
-                report=state.rename(args.thread[0],None if args.clear else args.name,apply=apply)
-            else:
-                recipe={'rename':'title'}.get(args.operation,args.operation)
-                options={'subject':{'subject':args.subject},'author':{'message':args.message,'name':args.name,'host':args.author_host},
-                         'withdraw':{'question':args.question},'move':{'destination':args.destination},'reopen':{}}[args.operation]
-                report=state.edit(recipe,args.thread[0],apply=apply,**options)
+            options={'author':{'message':args.message,'name':args.name,'host':args.author_host},
+                     'withdraw':{'question':args.question},'move':{'destination':args.destination}}[args.operation]
+            report=state.edit(args.operation,args.thread[0],apply=args.yes and not args.dry_run,**options)
             print(json.dumps(report,indent=2,ensure_ascii=False,default=str))
             return 0 if report.get('doctor',{}).get('healthy',True) else 1
-        if args.operation not in ('threads','dispatch','launches','adopt'):parser.error('inbox requires doctor, threads, dispatch, launches, adopt or an edit (rename, subject, reopen, author, withdraw, move)')
+        if args.operation not in ('threads','dispatch','launches','adopt'):parser.error('inbox requires doctor, threads, dispatch, launches, adopt or an edit (author, withdraw, move)')
         data=load(args.config) if Path(args.config).exists() or args.operation in ('dispatch','adopt') else None
         pairs=projects(data) if data else []
         if args.operation=='threads':inbox.list_threads(args,pairs);return

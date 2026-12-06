@@ -343,7 +343,7 @@ def check(base=None, http_timeout=3, call_timeout=15):
     if status.get('version') and status.get('cli_version') and status['version'] != status['cli_version']:
         problems.append('Running Inbox %s differs from the installed CLI %s; restart it' % (status['version'], status['cli_version']))
     if status.get('version') and status['version'] not in CHECKED_VERSIONS:
-        report['note'] = 'Thread files and the state edits (inbox rename/subject/reopen/author/withdraw/move) were checked on Plannotator %s only; on %s an edit still runs, then is checked through the Inbox and undone from its backup if it fails' % (', '.join(CHECKED_VERSIONS), status['version'])
+        report['note'] = 'Thread files and the state edits (inbox author/withdraw/move) were checked on Plannotator %s only; on %s an edit still runs, then is checked through the Inbox and undone from its backup if it fails' % (', '.join(CHECKED_VERSIONS), status['version'])
     servers = _servers()
     report['servers'] = servers
     if servers is not None and len(servers) > 1:

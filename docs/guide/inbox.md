@@ -8,7 +8,7 @@ not need it. If you use it, agent-utils adds:
 - an instruction snippet that tells every agent what to send there;
 - a health check, and commands that give threads without an agent a session;
 - hooks and an optional relay that tell [Kiro](https://kiro.dev) sessions about your replies;
-- edits the Inbox has no button for (rename, reopen, move a thread).
+- edits the Inbox has no tool for (move a thread, withdraw a question, fix an author name).
 
 agent-utils reads the Inbox's own files. Their layout is undocumented and was checked on
 Plannotator 0.29.0. Edits still run on other versions: each one is backed up, checked through the
@@ -82,10 +82,11 @@ agents admin config run remove-inbox-adopt --yes     # remove the job
 
 ## Edit a thread
 
+Rename a thread, change its subject or reopen it with the Inbox's own tools: agents call
+`rename_thread` (`name`, `subject`) and `resolve_message` with `resolved: false`. For the
+rest:
+
 ```sh
-agents admin inbox rename --thread ID --name "Parser fix"     # --clear shows the subject again
-agents admin inbox subject --thread ID --subject "New subject"
-agents admin inbox reopen --thread ID
 agents admin inbox author --thread ID --message MSG_ID --name Kiro
 agents admin inbox withdraw --thread ID --question MSG_ID/KEY
 agents admin inbox move --thread ID --destination ~/Projects/hobby

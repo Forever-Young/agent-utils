@@ -404,28 +404,22 @@ project) are tried again on the next pass.
 
 ### Thread edits
 
-`agents admin inbox rename`, `agents admin inbox subject`, `agents admin inbox reopen`,
 `agents admin inbox author`, `agents admin inbox withdraw` and `agents admin inbox move`
-change Inbox state that no tool or UI supports. Each needs exactly one `--thread ID` and
-prints a JSON report. Each previews by default. `--yes` refuses a Plannotator version
-other than 0.29.0, backs up the affected files to
-`<plannotator data dir>/inbox/agent-utils-backups/`, stops the Inbox, edits, reads the
-result back (restoring the originals if it does not match) and restarts the Inbox. The
+change Inbox state that no tool or UI supports. To rename a thread, change its subject or
+reopen it, use the Inbox's own `rename_thread` and `resolve_message` (`resolved: false`). Each needs exactly one `--thread ID` and
+prints a JSON report. Each previews by default; `--yes` applies it (details below). The
 global `--dry-run` keeps it a preview even with `--yes`. Exit 1 when the restarted Inbox
 is unhealthy.
 
 ```sh
-agents admin inbox rename --thread ID --name "Example, review" --yes
+agents admin inbox move --thread ID --destination ~/Projects/example --yes
 ```
 
 | Command | What it does | Options |
 | --- | --- | --- |
-| `agents admin inbox rename` | Sets the thread title (`thread_name`), at most 80 characters, or clears it so the subject shows. Refuses a title an open thread in the project already has. | `--name TITLE` or `--clear` |
-| `agents admin inbox subject` | Sets the root message's subject, at most 200 characters. | `--subject TEXT` |
-| `agents admin inbox reopen` | Reopens a resolved thread. | none |
 | `agents admin inbox author` | Changes the author name and/or host of one agent message (at most 60 characters each). | `--message MSG_ID`, `--name NAME`, `--author-host HOST` |
 | `agents admin inbox withdraw` | Marks an unanswered question as superseded. | `--question MSG_ID/KEY` |
-| `agents admin inbox move` | Moves the thread with its questions, steps and annotations to another Inbox project; attachments keep their absolute paths. | `--destination PROJECT` (id, key, name or root of one other Inbox project) |
+| `agents admin inbox move` | Moves the thread with its questions, steps and annotations to another Inbox project; attachments keep their absolute paths. Refuses when the destination has an open thread with the same title. | `--destination PROJECT` (id, key, name or root of one other Inbox project) |
 
 | Option | Meaning |
 | --- | --- |

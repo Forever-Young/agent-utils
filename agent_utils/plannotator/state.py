@@ -1,13 +1,13 @@
 """Plannotator Inbox state edits that no tool or UI supports.
 
+Thread titles, subjects and reopening are not here: the Inbox does them itself
+(`rename_thread`, `resolve_message` with `resolved: false`).
+
 The Inbox keeps state in memory and never rereads its files, so an edit is only
 safe with the server stopped. Layout checked on Plannotator 0.29.0 (undocumented);
 each recipe below was tried on a copy of the data directory (a second Inbox with
 PLANNOTATOR_DATA_DIR on the copy) before it was written down:
 
-- title:    `thread_name` on the root message (and any reply carrying one).
-- subject:  `subject` on the root message.
-- reopen:   `resolved_at` on the root message set to null.
 - author:   `author.name` / `author.host` of one agent message.
 - withdraw: `superseded_by` on one question record (the Inbox then shows it as
             superseded, exactly as a supersedes reply does).
@@ -27,9 +27,7 @@ import time
 
 from . import inbox
 
-MAX_NAME = 80
-MAX_SUBJECT = 200
-RECIPES = ('title', 'subject', 'reopen', 'author', 'withdraw', 'move')
+RECIPES = ('author', 'withdraw', 'move')
 THREAD_FILES = ('messages', 'questions', 'steps', 'annotations')
 
 
@@ -72,10 +70,6 @@ def _line(value, label, limit):
     return value
 
 
-def check_name(name):
-    return None if name is None else _line(name, 'title', MAX_NAME)
-
-
 def _thread_ids(project, thread_id):
     latest = inbox._records(Path(project['dir'])/'messages.jsonl')
     return sorted(i for i, r in latest.items() if r.get('thread_id') == thread_id)
@@ -101,47 +95,6 @@ def _plan(recipe, thread_id, base, **opts):
     folder = Path(project['dir'])
     messages = folder/'messages.jsonl'
     latest = inbox._records(messages)
-
-    if recipe == 'title':
-        name = check_name(opts.get('name'))
-        clash = _name_clash(project, thread_id, name)
-        if clash:
-            raise SystemExit('Another open thread of %s already has the title %r (%s)' % (project['name'], name, clash))
-        ids = {i for i, r in latest.items() if r.get('thread_id') == thread_id and (i == thread_id or r.get('thread_name'))}
-
-        def fn(item):
-            if item.get('id') in ids:
-                item['record']['thread_name'] = name
-                return True
-        report = _base_plan('title', project, thread, before=thread['thread_name'], after=name, message_ids=sorted(ids),
-                            changed=thread['thread_name'] != name)
-        return report, {messages: _map(messages, fn)}, \
-            lambda b: inbox._records(messages).get(thread_id, {}).get('thread_name') == name
-
-    if recipe == 'subject':
-        subject = _line(opts.get('subject'), 'subject', MAX_SUBJECT)
-
-        def fn(item):
-            if item.get('id') == thread_id:
-                item['record']['subject'] = subject
-                return True
-        report = _base_plan('subject', project, thread, before=thread['subject'], after=subject, changed=thread['subject'] != subject)
-        return report, {messages: _map(messages, fn)}, lambda b: inbox._records(messages).get(thread_id, {}).get('subject') == subject
-
-    if recipe == 'reopen':
-        if not thread['resolved']:
-            return _base_plan('reopen', project, thread, before=None, after=None, changed=False, note='thread is not resolved'), {}, None
-        before = latest[thread_id].get('resolved_at')
-
-        def fn(item):
-            if item.get('id') == thread_id and item['record'].get('resolved_at'):
-                item['record']['resolved_at'] = None
-                return True
-        clash = _name_clash(project, thread_id, thread['thread_name'])
-        if clash:
-            raise SystemExit('Reopening would give two open threads the title %r (%s); rename one first' % (thread['thread_name'], clash))
-        report = _base_plan('reopen', project, thread, before=before, after=None, changed=True)
-        return report, {messages: _map(messages, fn)}, lambda b: not inbox._records(messages).get(thread_id, {}).get('resolved_at')
 
     if recipe == 'author':
         message_id, name, host = opts.get('message'), opts.get('name'), opts.get('host')
@@ -250,11 +203,8 @@ def served(report, timeout=20):
         thread = json.loads(proc.stdout)['thread']
     except (ValueError, KeyError, TypeError):
         return False, 'Inbox API answered something unreadable'
-    recipe, after = report['recipe'], report.get('after')
-    checks = {'title': lambda: thread.get('thread_name') == after,
-              'subject': lambda: thread.get('subject') == after,
-              'reopen': lambda: not thread.get('resolved_at'),
-              'move': lambda: (thread.get('project') or {}).get('root') == report.get('destination_root')}
+    recipe = report['recipe']
+    checks = {'move': lambda: (thread.get('project') or {}).get('root') == report.get('destination_root')}
     ok = thread.get('thread_id') == report['thread_id'] and checks.get(recipe, lambda: True)()
     return ok, '' if ok else 'the Inbox does not show the %s change' % recipe
 
@@ -337,9 +287,4 @@ def edit(recipe, thread_id, apply=False, base=None, backup_dir=None, restart=Tru
     elif unchecked:
         report['note'] = 'The Inbox was not running, so the change could not be checked through it; backups: ' + ', '.join(backups)
     return report
-
-
-def rename(thread_id, name, apply=False, base=None, backup_dir=None, restart=True):
-    """Thread title (`thread_name`); None clears it."""
-    return edit('title', thread_id, apply=apply, base=base, backup_dir=backup_dir, restart=restart, name=name)
 

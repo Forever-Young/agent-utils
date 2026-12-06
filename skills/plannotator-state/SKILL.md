@@ -1,24 +1,28 @@
 ---
 name: plannotator-state
-description: Change Plannotator Inbox things that have no tool or UI control. Use when the person asks to rename a Plannotator Inbox thread or change its title or name, change a thread's subject, reopen a resolved thread, move a thread to another project, withdraw an open question, fix an agent author name, or when a thread shows a snake-case name instead of its subject.
+description: Change Plannotator Inbox things. Use when the person asks to rename a Plannotator Inbox thread or change its title or name, change a thread's subject, reopen a resolved thread, move a thread to another project, merge Inbox projects, withdraw an open question, fix an agent author name, or when a thread shows a snake-case name instead of its subject.
 ---
 
 # Plannotator Inbox state edits
 
-Use this only for a change the person asked for that `plannotator inbox --help`, the
-`plannotator-inbox` tool and the Inbox window cannot make. A supported path always wins
-(`send_message` with `supersedes` withdraws your own question; `send_message` with `thread`
-names an unnamed thread once; `resolve_message` archives).
+Use the Inbox's own tool first: the `plannotator_inbox` tool, or
+`plannotator inbox call <action> '<json>'` without it. These need no restart:
 
-All commands come from `agents admin`. Each is a preview until `--yes`:
+| Change | Inbox tool |
+| --- | --- |
+| Thread title (the name shown in the list) | `rename_thread` with `thread_id` and `name` (1-120 characters) |
+| Subject of a thread | `rename_thread` with `thread_id` and `subject` |
+| Reopen a resolved thread | `resolve_message` with `message_id` (any message of the thread) and `resolved: false` |
+| Archive a thread | `resolve_message` |
+| Withdraw your own open question | `send_message` with `reply_to` and `supersedes` |
+
+Only for a change the person asked for that no Inbox tool makes, use `agents admin`. Each
+command is a preview until `--yes`:
 
 | Change | Command |
 | --- | --- |
-| Thread title (the name shown in the list) | `agents admin inbox rename --thread ID --name "New title"` or `--clear` (show the subject) |
-| Subject of a thread | `agents admin inbox subject --thread ID --subject "New subject"` |
-| Reopen a resolved thread | `agents admin inbox reopen --thread ID` |
 | Author name/host of one agent message | `agents admin inbox author --thread ID --message MSG --name NAME [--author-host HOST]` |
-| Withdraw an open question | `agents admin inbox withdraw --thread ID --question MSG/KEY` |
+| Withdraw another session's open question | `agents admin inbox withdraw --thread ID --question MSG/KEY` |
 | Move a thread to another Inbox project | `agents admin inbox move --thread ID --destination PROJECT` (id, key, name or root of an existing project) |
 | Merge two Inbox projects | `agents admin inbox move` for each thread of the one into the other; the emptied project stays, and new messages from its folder reopen it. The Inbox names a project after its folder and has no rename; a name cannot be set. |
 
@@ -35,11 +39,9 @@ All commands come from `agents admin`. Each is a preview until `--yes`:
 - A Plannotator version the edits were not checked on (only 0.29.0 so far) does not stop
   the edit; the report then has a `version_note`. When the person asked for the change, run
   it: the backup, the check through the Inbox and the automatic restore are the safety net.
-- Limits: titles 1-80 characters and unique among open threads; subjects up to 200;
-  a title clash blocks reopen and move; an answered or sent question cannot be withdrawn;
-  a moved thread keeps absolute attachment paths.
-- The restart is expected and fine. Checked: `rename --yes` ended healthy, the thread
-  title changed, and the port stayed the same (it can change). If the person has a reverse proxy in front of the Inbox, it may answer 502 for
+- Limits: a title clash in the destination blocks a move; an answered or sent question
+  cannot be withdrawn; a moved thread keeps absolute attachment paths.
+- The restart is expected and fine. The port usually stays the same (it can change). If the person has a reverse proxy in front of the Inbox, it may answer 502 for
   about a minute after the restart until its sync job picks up the new port. Read the direct URL with `plannotator inbox status`. Give the
   person the Inbox link their instructions name; if it still fails after a minute, use the tailnet URL.
 - Afterwards confirm with `read_thread`. Keep the backups until the person confirms.
