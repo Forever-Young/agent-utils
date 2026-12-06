@@ -3,6 +3,13 @@
 All notable changes to this project are listed here, newest first. Each release's section is
 used as the notes of its GitHub release (`scripts/release.py`).
 
+## [0.1.9] - 2026-12-06
+
+### Removed
+- `agents admin inbox rename`, `subject` and `reopen`. Plannotator 0.29.21 does these itself on the
+  running Inbox: `rename_thread` (`name`, `subject`) and `resolve_message` with `resolved: false`.
+  The `plannotator-state` skill and the docs now point there. `author`, `withdraw` and `move` stay.
+
 ## [0.1.8] - 2026-12-04
 
 ### Added
