@@ -42,6 +42,9 @@ class CoordinatorMenuTests(unittest.TestCase):
                 launch.assert_called_once_with(*pair,agent='claude')
                 with patch.dict(os.environ,{'AGTERM_UTILS_STARTUP_HANDOFF':'1'}):
                     self.assertEqual(startup(config),10)
+                    # Dropped, so the shells and providers the menu starts never inherit it.
+                    self.assertNotIn('AGTERM_UTILS_STARTUP_HANDOFF',os.environ)
+                    os.environ['AGTERM_UTILS_STARTUP_HANDOFF']='1'
                     launch.side_effect=OSError('launch failed')
                     with patch('agent_utils.agterm.startup.plain_shell',return_value=None) as fallback:
                         self.assertIsNone(startup(config))

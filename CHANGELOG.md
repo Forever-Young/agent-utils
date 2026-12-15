@@ -3,6 +3,14 @@
 All notable changes to this project are listed here, newest first. Each release's section is
 used as the notes of its GitHub release (`scripts/release.py`).
 
+## [Unreleased]
+
+### Fixed
+- A typed `agents` in a pane still printed nothing and opened a new shell when that pane's shell or
+  agent had been started by the automatic first-prompt menu, for example after a resumed Codex
+  updated itself and exited. The menu's internal handoff marker leaked into everything it started;
+  `agents agterm startup` now drops it. Panes opened before this fix heal when they restart.
+
 ## [0.1.9] - 2026-12-06
 
 ### Removed

@@ -146,6 +146,9 @@ def restart_pinned(tree,session_id):
 
 def startup(config):
     from ..cli import BACK,Agterm,load,pick,projects,agent_argv,agent_executable,with_provider_launch_args
+    # Read and drop the first-prompt hook's marker, so the shells and providers this menu
+    # starts do not inherit it: a later typed `agents` there must not count as the hook.
+    handoff=os.environ.pop('AGTERM_UTILS_STARTUP_HANDOFF','')=='1'
     try:
         data=load(config)
         tree={};ag=None
@@ -163,7 +166,7 @@ def startup(config):
             place_once(ag,os.environ['AGTERM_WINDOW_ID'],os.environ.get('AGTERM_SESSION_ID'),data.get('new_session_position','default'))
         # Only the automatic first-prompt hook skips the menu for a pinned pane. A typed
         # `agents` always shows it, so a pane whose resume failed is not stuck on a shell.
-        if os.environ.get('AGTERM_UTILS_STARTUP_HANDOFF')=='1' and restart_pinned(tree,os.environ.get('AGTERM_SESSION_ID')):return plain_shell()
+        if handoff and restart_pinned(tree,os.environ.get('AGTERM_SESSION_ID')):return plain_shell()
         selected=resolve(data,tree,os.environ.get('AGTERM_WORKSPACE_ID'),os.environ.get('AGTERM_SESSION_ID'),Path.cwd())
         auto_project=selected is not None
         step='project' if selected is None else 'provider'
@@ -215,7 +218,7 @@ def startup(config):
             else:open_coordinator(window,project,agent=agent,**_cname(data))
             # The first-prompt hook owns the parent shell. Signal successful
             # handoff so only that disposable menu shell exits.
-            return 10 if os.environ.get('AGTERM_UTILS_STARTUP_HANDOFF')=='1' else None
+            return 10 if handoff else None
         resume=operation=='resume'
         if os.environ.get('AGTERM_ENABLED')=='1' and os.environ.get('AGTERM_SESSION_ID'):
             from .sessions import launch_in_place

@@ -112,7 +112,7 @@ itself first (`FILE.backup-STAMP`), and changes only its own entries.
 | Variable | Set by | Read by | Meaning |
 |---|---|---|---|
 | `AGTERM_UTILS_RECORD` | the provider runner (`runner.py`) and restore commands | `agents agterm session ...`, restore, startup | The managed record id of this process; marks a pinned restore command. |
-| `AGTERM_UTILS_STARTUP_HANDOFF` | the zsh startup hook | `agents agterm startup` | `1` lets a coordinator handoff ask the hook to close the menu shell (exit 10). |
+| `AGTERM_UTILS_STARTUP_HANDOFF` | the zsh startup hook | `agents agterm startup` | `1` lets a coordinator handoff ask the hook to close the menu shell (exit 10). The menu removes it, so nothing it starts inherits it. |
 | `AGTERM_UTILS_MENU_SHOWN` | the zsh startup hook | the zsh startup hook | `1` once the menu ran in this shell. |
 | `AGENT_UTILS_ASK_DEPTH` | `agents agent ask` for its children | `agents agent ask` | Current ask depth; refuses a nested ask at the maximum. |
 | `AGENT_UTILS_CLAUDE_SESSION_ID` | the Claude session-name hook (through `CLAUDE_ENV_FILE`) | `agents agent rename` | Claude's session id for commands its model runs. |
