@@ -251,6 +251,47 @@ def list_launches(args, pairs=None, base=None):
     return rows
 
 
+COMPANION_RULE = 'inbox-agterm-companion'
+
+
+def companion_rule_installed(src=None):
+    """True when the shared instructions carry the rule "open Inbox threads in agterm"."""
+    from ..core.instructions import PARTS, source_dir
+    from ..core.snippets import BLOCK
+    folder = Path(src) if src else source_dir()
+    for part in PARTS:
+        path = folder/(part+'.md')
+        try:
+            text = path.read_text()
+        except OSError:
+            continue
+        if any(m.group(1) == COMPANION_RULE for m in BLOCK.finditer(text)):
+            return True
+    return False
+
+
+def open_companion(ag, terminal, thread_id):
+    """Open the thread as a companion page of the adopted row: (url, None) or (None, reason).
+
+    An Inbox launch runs outside agterm, so its agent cannot open the page itself."""
+    if not terminal or not thread_id:
+        return None, 'no session or thread'
+    try:
+        status = _status()
+    except (OSError, subprocess.SubprocessError) as error:
+        status = {'running': False, 'reason': str(error)}
+    if not status.get('url'):
+        if not ag.dry:
+            return None, 'Inbox URL unknown: %s' % (status.get('reason') or 'not running')
+        status = {'url': 'http://localhost:<port>/'}
+    url = status['url'].rstrip('/') + '/#thread=' + thread_id
+    try:
+        ag.call('session', 'overlay', 'open', '--url', url, '--companion', '--js', '--navigation', '--target', terminal)
+    except (OSError, subprocess.SubprocessError) as error:
+        return None, 'overlay failed: %s' % error
+    return url, None
+
+
 def adopt(args, ag, pairs, base=None):
     """Open a terminal row in the launch's agterm workspace that attaches to the launch."""
     auto = getattr(args, 'auto', False)
@@ -267,6 +308,7 @@ def adopt(args, ag, pairs, base=None):
         if not ids:
             raise ValueError('inbox adopt needs --launch ID (repeatable) or --auto; see `inbox launches`')
     report = {'adopted': [], 'skipped': []}
+    companion = None
     for launch_id in sorted(ids):
         launch = known.get(launch_id)
         if not launch:
@@ -283,7 +325,13 @@ def adopt(args, ag, pairs, base=None):
         if not ag.dry and not Path(cwd).is_dir():
             report['skipped'].append({'id': launch_id, 'reason': 'folder unavailable: ' + cwd}); continue
         terminal = ag.launch(window, project, argv, cwd)
-        report['adopted'].append({'id': launch_id, 'window': window['name'], 'project': project['id'], 'argv': argv, 'terminal': terminal})
+        entry = {'id': launch_id, 'window': window['name'], 'project': project['id'], 'argv': argv, 'terminal': terminal}
+        if companion is None:
+            companion = companion_rule_installed()
+        if companion:
+            url, why = open_companion(ag, terminal, launch['thread_id'])
+            entry['companion'] = url or 'skipped: ' + why
+        report['adopted'].append(entry)
         if auto and not ag.dry:
             from ..agterm.state import locked_registry
             with locked_registry('inbox') as state:

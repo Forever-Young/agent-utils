@@ -3,6 +3,14 @@
 All notable changes to this project are listed here, newest first. Each release's section is
 used as the notes of its GitHub release (`scripts/release.py`).
 
+## [Unreleased]
+
+### Added
+- `agents admin inbox adopt` (and the `inbox-adopt` job) opens the launch's Inbox thread as a
+  companion page of the new agterm row when the `inbox-agterm-companion` rule is installed. A
+  session started from the Inbox runs outside agterm, so its agent could reply there but never
+  opened the page.
+
 ## [0.1.10] - 2026-12-15
 
 ### Fixed

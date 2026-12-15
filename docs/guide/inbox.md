@@ -69,6 +69,9 @@ A session you start from the Inbox on your phone has no agterm row until it is a
 A small scheduled job does that for you, without a loop that keeps running: every few
 minutes launchd starts `agents admin inbox adopt --auto`, which opens a row for each
 new launch and exits (nothing is printed when there is none). Each launch is adopted once.
+When the rule "open Inbox threads in agterm" (`inbox-agterm-companion`) is in your shared
+instructions, adopting also opens the launch's thread as a companion page of the new row: the
+launched agent runs outside agterm and cannot open it itself.
 
 ```sh
 agents admin config run optional inbox-adopt --yes   # install the job (also in `agents configure`, Hooks)

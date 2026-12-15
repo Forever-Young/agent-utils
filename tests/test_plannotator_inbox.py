@@ -10,6 +10,7 @@ from agent_utils.plannotator import inbox
 from agent_utils.plannotator import state as _state_module
 
 SERVED = _state_module.served  # the real one, kept before tests patch it
+SERVED_RULE = inbox.companion_rule_installed  # the real one, kept before tests patch it
 
 
 def line(seq, kind, ident, record):
@@ -133,6 +134,11 @@ class InboxThreadTests(unittest.TestCase):
 
 
 class InboxLaunchTests(InboxThreadTests):
+    def setUp(self):
+        super().setUp()
+        rule = patch.object(inbox, 'companion_rule_installed', return_value=False)
+        rule.start(); self.addCleanup(rule.stop)
+
     def add(self, launch_id, agent, ref, **extra):
         file = self.base/'inbox'/'projects'/'demo-abc'/'messages.jsonl'
         record = message(launch_id, launch_id, AGENT, '2030-01-01T00:00:09Z', subject='Launched ' + launch_id,
@@ -176,6 +182,36 @@ class InboxLaunchTests(InboxThreadTests):
             second = inbox.adopt(Namespace(launch=[], auto=True), ag, pairs, self.base)
         self.assertEqual(second['adopted'], []); self.assertEqual(ag.launch.call_count, 1)
         out.assert_not_called()  # nothing new: no output
+
+    def test_adopt_opens_the_thread_as_a_companion_page_when_the_rule_is_installed(self):
+        self.add('l1', 'claude-code', 'ab12')
+        pairs = [({'name': 'Personal', 'default_agent': 'codex'}, {'id': 'demo', 'name': 'Demo', 'roots': [str(self.root)]})]
+        ag = Mock(dry=False); ag.launch.return_value = 'term-1'
+        with patch.object(inbox, 'companion_rule_installed', return_value=True), \
+             patch.object(inbox, '_status', return_value={'url': 'http://localhost:4100/'}), patch('builtins.print'):
+            report = inbox.adopt(Namespace(launch=['l1']), ag, pairs, self.base)
+        ag.call.assert_called_once_with('session', 'overlay', 'open', '--url', 'http://localhost:4100/#thread=l1',
+                                        '--companion', '--js', '--navigation', '--target', 'term-1')
+        self.assertEqual(report['adopted'][0]['companion'], 'http://localhost:4100/#thread=l1')
+        ag.call.reset_mock()
+        with patch.object(inbox, 'companion_rule_installed', return_value=True), \
+             patch.object(inbox, '_status', return_value={'running': False, 'reason': 'stopped'}), patch('builtins.print'):
+            report = inbox.adopt(Namespace(launch=['l1']), ag, pairs, self.base)
+        ag.call.assert_not_called()
+        self.assertIn('stopped', report['adopted'][0]['companion'])
+        with patch('builtins.print'):
+            report = inbox.adopt(Namespace(launch=['l1']), ag, pairs, self.base)
+        ag.call.assert_not_called()
+        self.assertNotIn('companion', report['adopted'][0])
+
+    def test_companion_rule_installed_reads_the_shared_sources(self):
+        from agent_utils.core import snippets
+        src = Path(self.base)/'instructions'; src.mkdir()
+        self.assertFalse(SERVED_RULE(src))
+        (src/'common.md').write_text(snippets._block('inbox-policy', 'x'))
+        self.assertFalse(SERVED_RULE(src))
+        (src/'common.md').write_text(snippets._block('inbox-agterm-companion', 'x'))
+        self.assertTrue(SERVED_RULE(src))
 
     def test_auto_adopt_dry_run_records_nothing(self):
         self.add('l1', 'claude-code', 'ab12')

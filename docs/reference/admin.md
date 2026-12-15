@@ -383,7 +383,10 @@ agents admin inbox launches
 
 Opens an agterm row in the launch's workspace that attaches to it (`claude attach REF`
 or `codex resume REF`). Skips unknown, deleted or failed launches and launches with no
-matching project.
+matching project. When a shared instructions source holds the `inbox-agterm-companion` snippet,
+it also opens the launch's thread (`http://localhost:PORT/#thread=ID`, port from
+`plannotator inbox status`) as a companion page of that row; the report's `companion` field
+gives the URL or why it was skipped.
 
 ```sh
 agents admin inbox adopt --launch ID
