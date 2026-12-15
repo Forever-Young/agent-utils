@@ -3,7 +3,7 @@
 All notable changes to this project are listed here, newest first. Each release's section is
 used as the notes of its GitHub release (`scripts/release.py`).
 
-## [Unreleased]
+## [0.1.10] - 2026-12-15
 
 ### Fixed
 - A typed `agents` in a pane still printed nothing and opened a new shell when that pane's shell or
