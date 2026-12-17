@@ -86,7 +86,7 @@ class ConfigureAppTests(unittest.IsolatedAsyncioTestCase):
         app = ConfigureApp()
         async with app.run_test() as pilot:
             await pilot.pause()
-            await pilot.press('down', 'down', 'down')  # providers, agterm settings, notifications, projects
+            await pilot.press(*(['down'] * settings.SECTIONS.index('projects')))
             await pilot.pause()
             self.assertEqual(app.section, 'projects')
             await pilot.press('tab', 'down', 'enter')  # the Demo project
@@ -103,7 +103,7 @@ class ConfigureAppTests(unittest.IsolatedAsyncioTestCase):
         app = ConfigureApp()
         async with app.run_test() as pilot:
             await pilot.pause()
-            await pilot.press('down', 'down', 'down', 'down', 'down', 'down')  # ... shared rules
+            await pilot.press(*(['down'] * settings.SECTIONS.index('instructions')))
             await pilot.pause()
             self.assertEqual(app.section, 'instructions')
             await pilot.press('tab', 'enter')  # first rule, off: choice screen
