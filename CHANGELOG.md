@@ -5,6 +5,12 @@ used as the notes of its GitHub release (`scripts/release.py`).
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-17
+
+### Fixed
+- Projects → `sync-windows` removes empty workspaces for disabled projects. It keeps
+  workspaces with sessions and leaves startup and ordinary bootstrap unchanged.
+
 ### Added
 - `agents admin inbox adopt` (and the `inbox-adopt` job) opens the launch's Inbox thread as a
   companion page of the new agterm row when the `inbox-agterm-companion` rule is installed. A
