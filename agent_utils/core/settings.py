@@ -411,7 +411,7 @@ class Action:
 
 
 ACTIONS = [
-    Action('sync-windows', 'projects', 'Create missing agterm windows and workspaces for enabled projects (no agent starts)', ['agterm', 'bootstrap'], direct=True),
+    Action('sync-windows', 'projects', 'Create enabled workspaces and remove empty disabled ones', ['sync_windows'], module=True, direct=True),
     Action('zellij-mobile-install', 'projects', 'Install the contributed mobile Zellij config', ['zellij_mobile'], '--apply', module=True),
     Action('zellij-mobile-remove', 'projects', 'Remove an unchanged contributed mobile Zellij config', ['zellij_mobile', '--remove'], '--apply', module=True),
     Action('cheatsheet', 'placement', 'Write the agterm hotkey cheatsheet and open it', ['agterm', 'cheatsheet', '--open'], direct=True),

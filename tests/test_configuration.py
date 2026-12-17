@@ -111,3 +111,44 @@ class OrderSyncTests(unittest.TestCase):
         with patch('agent_utils.cli.Agterm',FakeAgterm):
             main(self.cmd+['order','--project','c','--position','1','--send'])
         self.assertEqual(FakeAgterm.rows,['c','a','b'])
+
+
+class SyncWindowsTests(unittest.TestCase):
+    def test_only_explicit_sync_removes_empty_disabled_workspace(self):
+        from agent_utils.core import settings
+        from agent_utils.core.setup import sync_windows
+        self.assertEqual(settings.action('sync-windows').command()[-1], sync_windows.__name__)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'config.json'
+            projects = [dict(id=n, name=n, roots=[d], enabled=n == 'new') for n in ('old', 'new')]
+            path.write_text(json.dumps(dict(version=1, windows=[
+                dict(name='Team', default_agent='codex', projects=projects)])))
+            original = path.read_bytes()
+            tree = dict(workspaces=[dict(name=n, id=n, sessions=[]) for n in ('old', 'other')])
+            with patch('agent_utils.cli.config_path', return_value=path), patch('agent_utils.cli.Agterm') as adapter:
+                ag = adapter.return_value
+                ag.window.return_value = 'win'
+                ag.call.return_value = tree
+                main(['bootstrap'])
+                self.assertFalse(any(c.args[:2] == ('workspace', 'delete') for c in ag.call.call_args_list))
+                ag.call.reset_mock()
+                sync_windows.main()
+                self.assertEqual([c.args for c in ag.call.call_args_list if c.args[0] == 'workspace'],
+                                 [('workspace', 'delete', '--target', 'old', '--window', 'win'),
+                                  ('workspace', 'new', 'new', '--window', 'win')])
+            self.assertEqual(path.read_bytes(), original)
+
+    def test_cleanup_skips_unsafe_matches(self):
+        from agent_utils.core.setup.sync_windows import cleanup
+        from unittest.mock import Mock
+        window = dict(name='Team', projects=[dict(name='Demo', enabled=False)])
+        row = dict(name='Demo', id='one', sessions=[])
+        busy = dict(row, sessions=[{}])
+        unknown = dict(name='Demo', id='one')
+        for initial, fresh in (([busy], [row]), ([unknown], [row]), ([row, row], [row]),
+                               ([row], [busy]), ([row], [unknown]), ([row], [row, row]),
+                               ([row], [dict(row, id='two')]), ([row], [])):
+            ag = Mock()
+            ag.call.return_value = dict(tree=dict(workspaces=fresh))
+            cleanup(ag, window, 'win', dict(workspaces=initial))
+            self.assertFalse(any(c.args[0] == 'workspace' for c in ag.call.call_args_list))

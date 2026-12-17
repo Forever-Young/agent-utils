@@ -312,7 +312,7 @@ class Agterm:
         return terminal
 
 
-def main(argv=None):
+def main(argv=None, *, sync_cleanup=None):
     parser=argparse.ArgumentParser(prog='agents agterm',description='Project launcher for agterm; fzf enables fuzzy menus')
     parser.add_argument('--config',default=str(config_path()))
     parser.add_argument('--dry-run',action='store_true')
@@ -427,6 +427,8 @@ def main(argv=None):
             if data.get('new_session_position')=='top' and not args.dry_run:
                 from .agterm.placement import remember_existing
                 remember_existing(tree)
+            if sync_cleanup and not args.dry_run:
+                sync_cleanup(ag,w,wid,tree)
             existing={x['name'] for x in tree.get('workspaces',[])}
             for p in selected_projects:
                 if p['name'] not in existing:
