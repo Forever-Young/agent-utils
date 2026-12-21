@@ -105,6 +105,8 @@ Plannotator does not wake Kiro when you reply. The [Kiro hooks](notifications.md
 handle the rest:
 
 - Kiro session start and end are recorded in `inbox-relay.json` in the state dir.
+  In agterm, prompt, tool completion and stop hooks refresh the pane mapping
+  so resumed sessions can receive replies even if the start hook was missed.
 - After the session sends a message into a thread (MCP `send_message` or
   `plannotator inbox call send_message`), that thread is connected to the session.
   Reading does not connect. Connections survive the session's end and are dropped

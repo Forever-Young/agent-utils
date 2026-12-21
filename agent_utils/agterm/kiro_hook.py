@@ -45,8 +45,12 @@ def inbox(action, data):
     from agent_utils.plannotator import relay
     sid = (data.get('session_id') if isinstance(data, dict) else None) or os.environ.get('KIRO_SESSION_ID')
     cwd = (data.get('cwd') if isinstance(data, dict) else None) or os.getcwd()
-    if action == 'session-start':relay.register(sid, cwd)
-    elif action == 'session-end':relay.unregister(sid)
+    # A resumed session can send a message without a matching SessionStart.
+    if action in ('session-start', 'inbox-check', 'inbox-learn'):
+        if action == 'session-start' or os.environ.get('AGTERM_SESSION_ID'):
+            relay.register(sid, cwd)
+    if action == 'session-start':return
+    if action == 'session-end':relay.unregister(sid, os.environ.get('AGTERM_SESSION_ID'), os.environ.get('AGTERM_PANE_ID'))
     elif action == 'inbox-learn':relay.learn(sid, data)
     elif action == 'inbox-companion':
         threads = relay.wrote_to_inbox(data) if os.environ.get('AGTERM_ENABLED') == '1' else None

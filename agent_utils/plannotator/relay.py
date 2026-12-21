@@ -78,7 +78,7 @@ def locked():
 
 
 def register(session_id, cwd, env=None):
-    """SessionStart: record where a Kiro session lives. Re-registering keeps `started`."""
+    """Session start and subsequent hooks: record where a Kiro session lives. Re-registering keeps `started`."""
     env = os.environ if env is None else env
     if not (session_id and SAFE_ID.match(session_id)):
         return
@@ -90,8 +90,14 @@ def register(session_id, cwd, env=None):
             'socket': env.get('AGTERM_SOCKET')}
 
 
-def unregister(session_id):
+def unregister(session_id, target=None, pane=None):
     with locked() as data:
+        # A late SessionEnd from the old pane must not remove a resumed session.
+        current = data['sessions'].get(session_id, {})
+        if current.get('agterm_session') and current['agterm_session'] != target:
+            return
+        if current.get('pane_id') and current['pane_id'] != pane:
+            return
         data['sessions'].pop(session_id, None)
         data['notified'].pop(session_id, None)
 

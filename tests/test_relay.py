@@ -164,6 +164,17 @@ class HookTests(Base):
         env.pop('AGTERM_SESSION_ID', None)
         return subprocess.run([sys.executable, str(HOOK), action], input=stdin, text=True, capture_output=True, env=env)
 
+    def test_resume_without_start_and_late_end(self):
+        payload = json.dumps({'session_id': 'sess_h', 'cwd': '/p', 'tool_name': SEND,
+                              'tool_response': 'Sent (thread msg_01X, http://x).'})
+        self.set_threads()
+        for action, pane in [('inbox-learn', 'old'), ('inbox-check', 'new'), ('session-end', 'old')]:
+            env = dict(os.environ, AGTERM_SESSION_ID='AG1', AGTERM_PANE_ID=pane)
+            subprocess.run([sys.executable, str(HOOK), action], input=payload, text=True, env=env, check=True)
+            with relay.locked() as data:
+                self.assertIn('sess_h', data['threads']['msg_01X'])
+                self.assertEqual(data['sessions']['sess_h']['pane_id'], 'old' if action == 'inbox-learn' else 'new')
+
     def test_inbox_check_prints_only_a_pointer(self):
         data = json.dumps({'session_id': 'sess_h', 'cwd': '/p'})
         self.assertEqual(self.run_hook('session-start', data).stdout, '')
