@@ -5,6 +5,13 @@ used as the notes of its GitHub release (`scripts/release.py`).
 
 ## [Unreleased]
 
+## [0.1.12] - 2026-12-21
+
+### Fixed
+- Resumed Kiro sessions in agterm now refresh their pane registration so the
+  Inbox relay can deliver replies even when the session start hook was missed.
+  A delayed end event from an old pane no longer removes the new registration.
+
 ## [0.1.11] - 2026-12-17
 
 ### Fixed
