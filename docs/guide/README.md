@@ -15,6 +15,7 @@ for the full list of options.
 | [instructions.md](instructions.md) | share one rule set across all agents, built from snippets |
 | [ask-agents.md](ask-agents.md) | get a read-only second opinion from other agents |
 | [session-names.md](session-names.md) | give agterm rows and agent sessions the same useful name |
+| [rows-and-hotkeys.md](rows-and-hotkeys.md) | see agent state, test progress and Git state in the sidebar; open Inbox threads and recent sessions with a key |
 | [notifications.md](notifications.md) | get push notifications and agterm attention marks from agents |
 | [inbox.md](inbox.md) | use the optional Plannotator Inbox, from this Mac or a phone over Tailscale |
 

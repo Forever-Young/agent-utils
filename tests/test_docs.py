@@ -63,6 +63,10 @@ GROUP_PARSERS = [
     (['agent', 'ask', 'x'], 'agents agent ask', 'agent.md'),
     (['agent', 'ask', 'check'], 'agents agent ask check', 'agent.md'),
     (['agent', 'notify'], 'agents agent notify', 'agent.md'),
+    (['agent', 'step'], 'agents agent step', 'agent.md'),
+    (['agterm', 'run'], 'agents agterm run', 'agterm.md'),
+    (['agterm', 'companion'], 'agents agterm companion', 'agterm.md'),
+    (['agterm', 'key'], 'agents agterm key', 'agterm.md'),
     (['admin', 'skills'], 'agents admin skills', 'admin.md'),
     (['admin', 'skills', 'audit'], 'agents admin skills', 'admin.md'),
     (['admin', 'skills', 'schedule'], 'agents admin skills schedule', 'admin.md'),
@@ -85,7 +89,7 @@ AGTERM_OPERATIONS = {
 }
 ADMIN_VIA_AGTERM = ('project', 'settings', 'inbox')
 
-SETUP_MODULES = ['installer', 'kiro', 'relay', 'adopt_job', 'session_names', 'zellij_status', 'zsh', 'startup', 'optional']
+SETUP_MODULES = ['installer', 'kiro', 'relay', 'adopt_job', 'agterm_rows', 'session_names', 'zellij_status', 'zsh', 'startup', 'optional']
 
 
 def read(name):

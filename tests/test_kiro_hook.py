@@ -31,7 +31,15 @@ class KiroHookTests(unittest.TestCase):
         self.assertEqual(l[1],'notify Kiro needs permission: shell --title Kiro --target s1 --socket /x.sock')
     def test_active_and_completed(self):
         for act in ('active','completed'):self.run_hook(act,AGTERMCTL=str(self.fake),AGTERM_SESSION_ID='s1')
-        self.assertEqual(self.lines(),['session status active --target s1','session status completed --target s1'])
+        self.assertEqual(self.lines()[:2],['session status active --target s1','session status completed --target s1'])
+        self.assertEqual([l.split()[:2] for l in self.lines()[2:]],[['session','info']])
+    def test_bell_for_a_waiting_inbox_question(self):
+        folder=self.d/'plan/inbox/projects/demo';folder.mkdir(parents=True)
+        (folder/'project.json').write_text(json.dumps({'id':'p','record':{'id':'p','root':'/demo'}})+'\n')
+        (folder/'messages.jsonl').write_text(json.dumps({'id':'m1','record':{'id':'m1','thread_id':'m1','created_at':'1',
+            'author':{'kind':'agent','session':'kiro-k1'},'body':':::question\nWhich?\n:::'}})+'\n')
+        self.run_hook('completed','{"session_id":"k1"}',AGTERMCTL=str(self.fake),AGTERM_SESSION_ID='s1',PLANNOTATOR_DATA_DIR=str(self.d/'plan'))
+        self.assertIn('--shape bell',self.lines()[1])
     def test_noop_outside_agterm(self):
         r=self.run_hook('attention',AGTERMCTL=str(self.fake))
         self.assertEqual((r.returncode,r.stdout,self.lines()),(0,'',[]))

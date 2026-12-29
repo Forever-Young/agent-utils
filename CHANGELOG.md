@@ -5,6 +5,17 @@ used as the notes of its GitHub release (`scripts/release.py`).
 
 ## [Unreleased]
 
+### Added
+- agterm rows (`agents admin config run optional agterm-rows --yes`): a line with branch, changed files,
+  unpushed commits and plan step; a violet bell while a question waits in the Plannotator Inbox; a Claude
+  row stays active while background work runs; Codex rows report working, waiting and finished.
+- Hotkeys: Cmd+Shift+I goes to the session's Inbox thread and back, Ctrl+Shift+E shows recent sessions.
+- `agents agterm run -- COMMAND` shows a test run or build on the row; `agents agterm companion` opens a
+  log, a dev server or a plan under a session; `agents agent step` sets the plan step.
+
+### Changed
+- New agterm rows no longer show the record id under the name; `agents agterm session list` has it.
+
 ## [0.1.12] - 2026-12-21
 
 ### Fixed

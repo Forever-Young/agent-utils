@@ -58,6 +58,7 @@ Homebrew upgrades go through [`scripts/brew-local.py`](#scriptsbrew-localpy).
 | `agent_utils.core.setup.kiro` | `scripts/configure-kiro.py` | through `optional kiro-hooks` |
 | `agent_utils.core.setup.relay` | `scripts/configure-relay.py` | through `optional inbox-relay` |
 | `agent_utils.core.setup.adopt_job` | `scripts/configure-adopt.py` | through `optional inbox-adopt` |
+| `agent_utils.core.setup.agterm_rows` | `scripts/configure-agterm-rows.py` | through `optional agterm-rows` |
 | `agent_utils.core.setup.session_names` | `scripts/configure-session-names.py` | through `optional session-names` |
 | `agent_utils.core.setup.zellij_status` | `scripts/configure-zellij-status.py` | through `optional zellij-status` or `optional zellij-adopt` |
 | `agent_utils.core.setup.zsh` | `scripts/configure-zsh.py` | through `optional zsh-startup` |
@@ -202,6 +203,34 @@ python3 scripts/configure-zellij-status.py --apply --remove   # undo
 | `--all` | Configure agents even when their executable is not found. |
 | `--adopt` | Also add a `SessionStart` hook that runs `agents zellij adopt --self` for Claude and Codex, and the Kiro file `~/.kiro/hooks/agent-utils-zellij-adopt.json`. With `--remove`, the Kiro file is removed too. |
 
+### `agent_utils.core.setup.agterm_rows`
+
+Wrapper: `scripts/configure-agterm-rows.py`. Row status, the line under the row and two hotkeys.
+Walk-through: [status, progress and hotkeys](../guide/rows-and-hotkeys.md).
+
+| For | File | Change |
+|---|---|---|
+| Claude | `~/.claude/settings.json` | Hooks for the line and the end-of-turn icon. The `completed` entry of agterm's own status hooks under `Stop` is replaced. |
+| Codex | `~/.codex/hooks.json` | Status through agterm's Codex script, the bell and the line; trust them once with `/hooks` |
+| agterm | `~/.config/agterm/keymap.conf` | A marked block with the hotkeys. A chord that another line uses is skipped. |
+
+Kiro gets the bell and the line from its own hooks (`agent_utils.core.setup.kiro`).
+
+```sh
+python3 scripts/configure-agterm-rows.py
+python3 scripts/configure-agterm-rows.py --apply
+python3 scripts/configure-agterm-rows.py --apply --remove   # undo
+```
+
+| Option | Meaning |
+|---|---|
+| `--apply` | Write the planned changes and reload the agterm keymap. |
+| `--remove` | Remove our entries and put agterm's `completed` entry back. |
+| `--home DIR` | Home folder. Default: your home. |
+| `--all` | Configure every agent even when its executable is not found. |
+
+agterm's **Install Agent Status Hooks** may add its `completed` entry again; run `--apply` once more then.
+
 ### `agent_utils.core.setup.session_names`
 
 Wrapper: `scripts/configure-session-names.py`. Adds the hooks behind
@@ -291,6 +320,7 @@ Actions: `optional-list` (list) and `optional ITEM` (one item; `--yes` applies).
 | `kiro-hooks` | `kiro` | `kiro-cli` on PATH or `~/.kiro` exists |
 | `inbox-relay` | `relay` | Kiro found, `agtermctl` and `plannotator` on PATH, and `kiro-hooks` configured |
 | `inbox-adopt` | `adopt_job` | `agtermctl` and `plannotator` on PATH |
+| `agterm-rows` | `agterm_rows` | when `agtermctl` is on PATH |
 | `session-names` | `session_names` | always |
 | `zellij-status` | `zellij_status` | always |
 | `zellij-adopt` | `zellij_status --adopt` | always |
@@ -374,7 +404,7 @@ Needs `gh` signed in.
 ### Wrapper scripts
 
 `scripts/install.py`, `scripts/configure-kiro.py`, `scripts/configure-relay.py`, `scripts/configure-adopt.py`,
-`scripts/configure-session-names.py`, `scripts/configure-zellij-status.py`, `scripts/configure-zsh.py`,
+`scripts/configure-agterm-rows.py`, `scripts/configure-session-names.py`, `scripts/configure-zellij-status.py`, `scripts/configure-zsh.py`,
 `scripts/configure-startup.py` and `scripts/configure-optional.py` each import the
 package (from the checkout when it is not installed) and call the module's `main()`.
 They take exactly the module's options.

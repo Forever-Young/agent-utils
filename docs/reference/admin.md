@@ -146,6 +146,7 @@ agents admin config actions
 | `remove-kiro-hooks` | `python3 -m agent_utils.core.setup.kiro --remove` | `--apply` |
 | `remove-inbox-relay` | `python3 -m agent_utils.core.setup.relay --remove` | `--apply` |
 | `remove-inbox-adopt` | `python3 -m agent_utils.core.setup.adopt_job --remove` | `--apply` |
+| `remove-agterm-rows` | `python3 -m agent_utils.core.setup.agterm_rows --remove` | `--apply` |
 | `remove-session-names` | `python3 -m agent_utils.core.setup.session_names --remove` | `--apply` |
 | `remove-zellij-status` | `python3 -m agent_utils.core.setup.zellij_status --remove` | `--apply` |
 | `optional-list` | `python3 -m agent_utils.core.setup.optional` | none, read-only |

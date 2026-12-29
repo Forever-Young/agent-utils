@@ -64,6 +64,24 @@ agents agent sync --agent codex --session THREAD_ID
 Exit status: 1 when no name was found or the agterm rename failed; 0 on success or
 outside agterm (`skipped: not inside agterm`).
 
+## Plan step
+
+### `agents agent step`
+
+Shows the plan step under this session's agterm row, after the Git state. An Inbox checklist
+(the `steps` of a thread) sets it by itself in Claude and Codex.
+
+```sh
+agents agent step 3/7 write tests
+agents agent step --clear
+```
+
+| Argument or option | Meaning |
+|---|---|
+| `CURRENT/TOTAL` | The step, for example `3/7`. |
+| `TEXT` | A few words about it. |
+| `--clear` | Remove the step. A new conversation in the row removes it too. |
+
 ## Ask other agents
 
 Code: `agent_utils/core/ask.py`. Walk-through: [ask-agents guide](../guide/ask-agents.md).

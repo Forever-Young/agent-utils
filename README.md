@@ -86,9 +86,9 @@ default session are settings there too.
 
 | Group | For | Commands |
 | --- | --- | --- |
-| `agents agterm` | inside an agterm session | `startup menu new resume ensure coordinator task session restore history dashboard bootstrap list validate doctor worktree gui cheatsheet` |
+| `agents agterm` | inside an agterm session | `startup menu new resume ensure coordinator task session restore history dashboard bootstrap list validate doctor worktree gui cheatsheet run companion key` |
 | `agents remote` | SSH shell or phone | `menu list attach terminal shell detach lead` |
-| `agents agent` | called by agents and hooks | `rename sync ask notify` |
+| `agents agent` | called by agents and hooks | `rename sync ask notify step` |
 | `agents admin` | configuration and upkeep | `config project settings inbox skills instructions notify` |
 | `agents configure` | settings and actions menu | same as `agents admin config tui` |
 | `agents zellij` | plain SSH shell or Zellij pane | `run launcher menu open list focus close adopt layout doctor` |
@@ -109,6 +109,7 @@ Guides, by task:
 - [docs/guide/instructions.md](docs/guide/instructions.md): shared instructions and snippets
 - [docs/guide/ask-agents.md](docs/guide/ask-agents.md): read-only second opinions
 - [docs/guide/session-names.md](docs/guide/session-names.md): one name for agterm and the agent
+- [docs/guide/rows-and-hotkeys.md](docs/guide/rows-and-hotkeys.md): agterm row icons, progress, the Git line, hotkeys, companions
 - [docs/guide/notifications.md](docs/guide/notifications.md): ntfy notifications, Kiro attention hooks
 - [docs/guide/inbox.md](docs/guide/inbox.md): the Plannotator Inbox, Kiro reply relay, Tailscale access
 

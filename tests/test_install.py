@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -28,7 +29,8 @@ class InstallTests(unittest.TestCase):
             (legacy/'old.py').write_text('old');(dest/'project-session').write_text('old');(dest/'agents').write_text('old')
             subprocess.run([sys.executable,str(script),'--bin-dir',str(dest),'--apply'],check=True,stdout=subprocess.DEVNULL)
             self.assertFalse((legacy/'old.py').exists());self.assertTrue((legacy/'kiro_hook.py').exists())
-            run=subprocess.run([sys.executable,str(legacy/'kiro_hook.py'),'attention'],input='{}',text=True,capture_output=True)
+            run=subprocess.run([sys.executable,str(legacy/'kiro_hook.py'),'attention'],input='{}',text=True,capture_output=True,
+                               env={k:v for k,v in os.environ.items() if not k.startswith('AGTERM')})
             self.assertEqual((run.returncode,run.stdout,run.stderr),(0,'',''))
             subprocess.run([sys.executable,str(script),'--bin-dir',str(dest),'--apply','--rollback'],check=True,stdout=subprocess.DEVNULL)
             self.assertEqual((legacy/'old.py').read_text(),'old')

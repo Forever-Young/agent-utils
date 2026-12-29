@@ -25,12 +25,10 @@ def save(record):
 
 
 def decorate(ag,record):
-    from ..cli import AGENT_NAMES
     try:
         target=['--target',record['terminal_id'],'--window',ag.window(record['window'])]
         ag.call('session','tint',COLORS[record['agent']],*target)
         ag.call('session','context',record['title'][:60],*target)
-        ag.call('session','info',AGENT_NAMES.get(record['agent'],record['agent'])+' · '+record['id'],*target)
     except (OSError,ValueError,subprocess.SubprocessError) as exc:
         print('Session registered; sidebar decoration failed: '+str(exc))
 

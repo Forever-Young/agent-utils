@@ -433,6 +433,7 @@ ACTIONS = [
     Action('remove-kiro-hooks', 'hooks', 'Remove the Kiro hooks', ['kiro', '--remove'], '--apply', module=True),
     Action('remove-inbox-relay', 'hooks', 'Remove the Inbox reply relay job', ['relay', '--remove'], '--apply', module=True),
     Action('remove-inbox-adopt', 'hooks', 'Remove the Inbox auto-adopt job', ['adopt_job', '--remove'], '--apply', module=True),
+    Action('remove-agterm-rows', 'hooks', 'Remove the agterm row status hooks and hotkeys', ['agterm_rows', '--remove'], '--apply', module=True),
     Action('remove-session-names', 'hooks', 'Remove the session name hooks', ['session_names', '--remove'], '--apply', module=True),
     Action('remove-zellij-status', 'hooks', 'Remove the Zellij tab status hooks', ['zellij_status', '--remove'], '--apply', module=True),
     Action('optional-list', 'hooks', 'Optional configurations and their state', ['optional'], module=True),

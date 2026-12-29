@@ -17,10 +17,11 @@ import os
 import sys
 
 AGTERM_COMMANDS = ('list', 'menu', 'new', 'ensure', 'resume', 'coordinator', 'bootstrap', 'doctor', 'worktree',
-                   'validate', 'startup', 'restore', 'session', 'task', 'dashboard', 'history', 'gui', 'cheatsheet')
+                   'validate', 'startup', 'restore', 'session', 'task', 'dashboard', 'history', 'gui', 'cheatsheet',
+                   'run', 'companion', 'key')
 ADMIN_PROJECT_COMMANDS = ('project', 'settings', 'inbox')
 ADMIN_COMMANDS = ADMIN_PROJECT_COMMANDS + ('config', 'skills', 'instructions', 'notify')
-AGENT_COMMANDS = ('rename', 'sync', 'ask', 'notify')
+AGENT_COMMANDS = ('rename', 'sync', 'ask', 'notify', 'step')
 REMOTE_ACTIONS = ('menu', 'list', 'attach', 'terminal', 'shell', 'detach', 'lead')
 MOBILE_COMMANDS = ('serve', 'attach')
 ZELLIJ_COMMANDS = ('run', 'launcher', 'menu', 'open', 'list', 'focus', 'close', 'adopt', 'layout', 'doctor')
@@ -125,6 +126,9 @@ def run_group(group, rest):
         if command == 'ask':
             from .core.ask import command as ask_command
             return ask_command(rest[1:])
+        if command == 'step':
+            from .agterm.rows import step_command
+            return step_command(rest[1:])
         from .agterm.names import command as names_command
         return names_command(rest)
     if group == 'admin':
@@ -144,6 +148,15 @@ def run_group(group, rest):
             return instructions_command(rest[1:])
     elif command not in AGTERM_COMMANDS:
         raise ValueError('agterm needs one of: ' + ', '.join(AGTERM_COMMANDS))
+    elif rest[:1] == ['run']:
+        from .agterm.progress import command as run_command
+        return run_command(rest[1:])
+    elif rest[:1] == ['companion']:
+        from .agterm.keys import companion_command
+        return companion_command(rest[1:])
+    elif rest[:1] == ['key']:
+        from .agterm.keys import key_command
+        return key_command(rest[1:])
     from .cli import main
     return main(rest)
 

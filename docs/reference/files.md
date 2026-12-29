@@ -51,6 +51,9 @@ installed hooks keep working.
 | `worktrees/HASH/TASK/` | `agents agterm task ...` | Automatic task worktrees (git worktrees); `HASH` is 12 hex characters derived from the project id. | No while the task runs; remove finished ones with `git worktree remove`. |
 | `restore-snapshot.json` (+ 3 `.STAMP.bak`) | `agents agterm restore sync/snapshot` | Snapshot for reopening agterm into the same state. | Yes: the next restore has no snapshot. |
 | `restore-sync.log` | `agents agterm restore sync` | Sync log. | Yes. |
+| `rows/SESSION.json`, `rows/rows.lock` | agterm row hooks, `agents agent step` | Conversation, folder, plan step and last end-of-turn icon of each agterm row. | Yes: the hooks write them again. |
+| `runs/SESSION.log` | `agents agterm run --log` | Output of the last logged command of a session. | Yes. |
+| `recent-WINDOW.lock` | `agents agterm key recent` | Lock. | Yes. |
 | `ask/RUN/` | `agents agent ask` | `prompt.md`, `TARGET.md` answers, `TARGET.log` stderr. | Yes. |
 | `audits/TAG/STAMP/` | `agents admin skills audit/extract` | Reports and patches. | Yes. |
 | `backups/STAMP/` | `agents admin skills ...`, `agents admin skills prune-rules` | Copies of skills and rule files before a change. | Yes, once you do not need to undo. |
@@ -86,6 +89,7 @@ itself first (`FILE.backup-STAMP`), and changes only its own entries.
 | `~/.kiro/hooks/agterm-utils-attention.json` | `scripts/configure-kiro.py --apply` | `--apply --remove` |
 | `~/.claude/settings.json`, `~/.qwen/settings.json`, `~/.codex/hooks.json` (entries running `zellij_status.py`), `~/.kiro/hooks/agent-utils-zellij-adopt.json` (with `--adopt`) | `scripts/configure-zellij-status.py --apply` | `--apply --remove` |
 | `~/.claude/settings.json`, `~/.qwen/settings.json`, `~/.codex/hooks.json`, `~/.kiro/hooks/agent-utils-session-names.json`, `~/.pi/agent/extensions/agent-utils-session-name.ts` | `scripts/configure-session-names.py --apply` | `--apply --remove` |
+| `~/.claude/settings.json`, `~/.codex/hooks.json` (entries running `rows.py` and agterm's Codex script), `~/.config/agterm/keymap.conf` (marked block) | `scripts/configure-agterm-rows.py --apply` | `--apply --remove` |
 | `~/.zshrc` | `scripts/configure-zsh.py --apply` | delete the managed block or restore the backup |
 | `~/.config/agterm/ghostty.conf` | `scripts/configure-startup.py --apply` | delete the managed block or restore the backup |
 | Agent rule files (`~/.claude/rules/agent-utils*.md`, `~/.kiro/steering/agent-utils*.md`, a marked block in `~/.codex/AGENTS.md` and `~/.pi/agent/AGENTS.md`, `~/.config/opencode/opencode.json`, `~/.cursor/rules/agent-utils.mdc`, others) | `agents admin instructions apply --yes` | `agents admin instructions remove --yes` |

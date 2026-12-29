@@ -651,6 +651,65 @@ agents agterm restore pin --target SESSION_ID --agent codex --conversation ACTUA
 
 `--dry-run` prints the pin line without saving.
 
+## Rows, hotkeys and companions
+
+Walk-through: [status, progress and hotkeys](../guide/rows-and-hotkeys.md).
+
+### `agents agterm run`
+
+Runs a command and shows it on this session's row: a blue square and a progress bar, then
+the finished star, or a red triangle when it failed. The bar shows a percentage when the output has
+`[ 45%]`, `45%|` or a counter with a fixed total such as `12/80`; otherwise it only moves.
+Inside an agent the row goes back to "working", because the agent goes on.
+
+```sh
+agents agterm run -- make test
+agents agterm run --log -- cargo build --release
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--log` | Also save the output to `runs/SESSION.log` in the state dir and follow it in a companion row. |
+
+Output, input and the exit code are the command's own. 127 means the command was not found.
+Outside agterm the command simply runs.
+
+### `agents agterm companion`
+
+Opens something as a row under a session, quietly unless `--show` is given. An open one is reused.
+
+```sh
+agents agterm companion log build.log
+agents agterm companion url http://localhost:3000
+agents agterm companion plan docs/plan.md --show
+```
+
+| Argument or option | Meaning |
+| --- | --- |
+| `log FILE` | Follow the file with `tail -F`. |
+| `url ADDRESS` | An http or https page, for example a dev server. JavaScript is on. |
+| `plan FILE` | A Markdown or HTML file, rendered. |
+| `--target ID` | Parent session. Default: this session. |
+| `--window ID` | Window of the parent session. Default: this window. |
+| `--name NAME` | Row name of a log. Default `log: FILE`. |
+| `--show` | Go to the row. |
+
+### `agents agterm key`
+
+What the hotkeys of [`configure-agterm-rows.py`](setup.md#agent_utilscoresetupagterm_rows) run.
+
+```sh
+agents agterm key inbox
+agents agterm key recent
+```
+
+| Argument or option | Meaning |
+| --- | --- |
+| `inbox` | Go to the newest open Inbox thread of the session, as a companion page, or to the Inbox home page when it has none. Pressed on the page, it goes back. Pages saved with an old Inbox port are replaced. |
+| `recent` | Show only sessions with a status now or in the last 30 minutes; again shows all. |
+| `--target ID`, `--window ID` | Default: where the hotkey was pressed. |
+| `--keep` | Internal: keeps the `recent` list current until you leave it. |
+
 ## Other
 
 ### `agents agterm cheatsheet`

@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 
-from . import adopt_job, kiro, relay, zellij_mobile
+from . import adopt_job, agterm_rows, kiro, relay, zellij_mobile
 
 MODULE = 'agent_utils.core.setup.'
 
@@ -27,6 +27,8 @@ def items(home):
          'needs Kiro, agtermctl, plannotator and kiro-hooks applied first'),
         ('inbox-adopt', 'adopt_job', 'Open agterm rows for sessions started from the Inbox (launchd, every few minutes)',
          both, adopt_job.status(home), 'needs agtermctl and plannotator on PATH'),
+        ('agterm-rows', 'agterm_rows', 'Row status, Git line and hotkeys in agterm (Claude, Codex)',
+         bool(shutil.which('agtermctl')), agterm_rows.status(home) or None, 'agtermctl not found'),
         ('session-names', 'session_names', 'Shared session name hooks', True, None, ''),
         # A mobile profile is a preference, not auto-detected missing agent setup.
         ('zellij-mobile', 'zellij_mobile', 'Mobile Zellij config (separate from desktop)', True, zellij_mobile.status(home) or None, ''),

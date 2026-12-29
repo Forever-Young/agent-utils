@@ -87,6 +87,19 @@ def zellij_status(action, data):
     except Exception:pass
 
 
+def row(data):
+    """At the end of a turn: the bell when an Inbox question waits, and the Git line."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from agent_utils.agterm import rows
+    from agent_utils.plannotator import relay
+    data = data if isinstance(data, dict) else {}
+    sid = data.get('session_id') or os.environ.get('KIRO_SESSION_ID')
+    if sid:
+        with relay.locked() as known:threads = [t for t, connected in known['threads'].items() if sid in connected]
+        if rows.waiting([sid, 'kiro-' + sid], threads):run(['session', 'status', *rows.BELL])
+    if os.environ.get('AGTERM_PANE', 'left') == 'left':rows.refresh_line(os.environ['AGTERM_SESSION_ID'], data.get('cwd'))
+
+
 def main(argv):
     action = argv[1] if len(argv) > 1 else ''
     try:data = json.loads(sys.stdin.read() or '{}')
@@ -103,6 +116,9 @@ def main(argv):
         body = 'Kiro needs permission' + (': ' + tool if isinstance(tool, str) and tool else '')
         run(['notify', body[:200], '--title', 'Kiro'])
     else:run(['session', 'status', STATES[action]])
+    if action == 'completed':
+        try:row(data)
+        except Exception:pass
 
 
 if __name__ == '__main__':
