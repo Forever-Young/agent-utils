@@ -7,6 +7,7 @@
 - at the end of a Claude turn picks the icon: a violet bell when a question of this
   conversation waits in the Plannotator Inbox, still active while background work runs,
   else completed;
+- shows a blue square while the agent runs tests or a build;
 - for Codex, passes each event to agterm's own Codex status script first.
 
 Hooks print nothing, always exit 0 and do nothing outside agterm or in an agent that
@@ -263,6 +264,37 @@ LONG_LIVED = re.compile(r'\b(npm|pnpm|yarn|bun)\s+(run\s+)?(dev|start|serve|prev
                         r'\brunserver\b|\buvicorn\b|\bgunicorn\b|\bflask\s+run\b|\brails\s+s|\btail\b[^|;&]*\s-\w*[fF]|--watch\b|\bserve\b')
 
 
+# Tests and builds, matched at the start of each part of a shell command line.
+CHECK = re.compile(r"""(?:\S*/)?(?:
+    (?:npm|pnpm|yarn|bun)\s+(?:run\s+)?(?:test|build|check|lint|typecheck)[\w:.-]*
+  | g?make(?!\s+(?:\S+\s+)*(?:clean|dev|help|install|run|serve|start|watch)\b)
+  | (?:just|task|rake|turbo|nx)\s+(?:run\s+)?(?:test|build|check|lint)[\w:.-]*
+  | cargo\s+(?:test|build|check|clippy|nextest|bench) | go\s+(?:test|build|vet) | (?:swift|dotnet|bazel)\s+(?:test|build)
+  | gradlew? | mvnw? | xcodebuild | ninja | cmake\s+--build | ctest | tox | nox | pytest | jest | vitest | mocha | rspec | phpunit | tsc
+  | playwright\s+test | cypress\s+run | (?:next|vite)\s+build | webpack | docker\s+(?:compose\s+|buildx\s+)?build
+  | python[\d.]*\s+-m\s+(?:pytest|unittest|tox|build)
+)(?=\s|$)""", re.X)
+PREFIX = re.compile(r'(?:\w+=\S*\s+|(?:time|env|command|nice|npx|bunx|exec)\s+|(?:uv|poetry|pipenv|hatch)\s+run\s+|bundle\s+exec\s+)+')
+QUOTED = re.compile(r"""<<-?\s*(['"]?)(\w+)\1.*?^\s*\2\s*$|'[^']*'|"(?:\\.|[^"\\])*\"""", re.S | re.M)
+
+
+def runs_check(payload):
+    """True when a tool call runs tests or a build and the agent waits for it."""
+    args = payload.get('tool_input')
+    command = args.get('command') if isinstance(args, dict) else None
+    if isinstance(command, list):  # an argv; a shell's last word is the command line
+        command = str(command[-1]) if '-c' in command or '-lc' in command else ' '.join(map(str, command))
+    # Codex sends the text of a patch as a command too.
+    if not isinstance(command, str) or args.get('run_in_background') or payload.get('tool_name') == 'apply_patch':
+        return False
+    for part in re.split(r'&&|\|\||[;|&\n(){}]', QUOTED.sub('_', command[:20000])):
+        part = part.strip()
+        part = part[len(prefix.group()):] if (prefix := PREFIX.match(part)) else part
+        if CHECK.match(part) and not LONG_LIVED.search(part) and not re.search(r'\s(--help|--version)\b', part):
+            return True
+    return False
+
+
 def turn_end(payload, base=None):
     """The status a finished Claude turn deserves."""
     if waiting([payload.get('session_id')], base=base):
@@ -287,7 +319,7 @@ def main_codex_thread(payload):
 
 
 CODEX_SCRIPT = '.config/agterm/agent-status/agterm-codex-status.sh'
-CODEX_ACTIONS = {'start': 'session-start', 'prompt': 'user-prompt-submit', 'tool': 'post-tool-use', 'stop': 'stop'}
+CODEX_ACTIONS = {'start': 'session-start', 'prompt': 'user-prompt-submit', 'run': 'pre-tool-use', 'tool': 'post-tool-use', 'stop': 'stop'}
 
 
 def codex_status(event, text):
@@ -302,17 +334,26 @@ def codex_status(event, text):
 
 def hook(agent, event, text):
     terminal = os.environ.get('AGTERM_SESSION_ID')
-    if not terminal or not SAFE_ID.match(terminal) or not owns_pane():
+    if not terminal or not SAFE_ID.match(terminal):
         return
-    if agent == 'codex' and event in CODEX_ACTIONS:
-        codex_status(event, text)
     try:
         payload = json.loads(text or '{}')
     except ValueError:
         payload = {}
     if not isinstance(payload, dict):
+        payload = {}
+    check = event in ('run', 'failed') and runs_check(payload)
+    if agent == 'claude' and event in ('run', 'failed') and not check:
+        return  # runs before every command: leave as early as possible
+    if not owns_pane():
         return
+    if agent == 'codex' and event in CODEX_ACTIONS:
+        codex_status(event, text)
     if agent == 'codex' and not main_codex_thread(payload):
+        return
+    if event in ('run', 'failed'):
+        if check:
+            status(RUNNING if event == 'run' else WORKING)
         return
     conversation = payload.get('session_id')
     if event == 'stop':

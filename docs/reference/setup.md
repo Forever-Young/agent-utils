@@ -210,7 +210,7 @@ Walk-through: [status, progress and hotkeys](../guide/rows-and-hotkeys.md).
 
 | For | File | Change |
 |---|---|---|
-| Claude | `~/.claude/settings.json` | Hooks for the line and the end-of-turn icon. The `completed` entry of agterm's own status hooks under `Stop` is replaced. |
+| Claude | `~/.claude/settings.json` | Hooks for the line, the square during tests and builds, and the end-of-turn icon. The `completed` entry of agterm's own status hooks under `Stop` is replaced. |
 | Codex | `~/.codex/hooks.json` | Status through agterm's Codex script, the bell and the line; trust them once with `/hooks` |
 | agterm | `~/.config/agterm/keymap.conf` | A marked block with the hotkeys. A chord that another line uses is skipped. |
 

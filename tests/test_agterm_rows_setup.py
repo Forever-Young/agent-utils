@@ -39,10 +39,12 @@ class SetupTests(unittest.TestCase):
         stop = [h['command'] for g in hooks['Stop'] for h in g['hooks']]
         self.assertEqual(stop[0], 'other-tool'); self.assertEqual(len(stop), 2); self.assertTrue(stop[1].endswith('rows.py hook claude stop'))
         self.assertTrue(hooks['PostToolUse'][0]['hooks'][0]['async'])
+        self.assertEqual([hooks[e][0]['matcher'] for e in ('PreToolUse', 'PostToolUseFailure')], ['Bash', 'Bash'])
         self.assertEqual(self.claude.stat().st_mode & 0o777, 0o600); self.assertIn('é', self.claude.read_text())
         codex = json.loads(self.codex.read_text())['hooks']
         self.assertEqual(set(codex), {'SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PermissionRequest', 'Stop'})
         self.assertEqual(codex['Stop'][0], OTHER)
+        self.assertEqual(len(codex['PreToolUse']), 1); self.assertIn('rows.py hook codex run', codex['PreToolUse'][0]['hooks'][0]['command'])
         self.assertIn('cmd+shift+i --error-hud', self.keymap.read_text())
         self.assertIn('Already up to date', self.run_it('--apply'))
         self.run_it('--apply', '--remove'); self.assertEqual(self.now(), self.before)

@@ -82,6 +82,7 @@ These ship with agent-utils in [`agent_utils/core/snippet_library/`](../../agent
 
 | Rule | What it tells the agent | Default |
 | --- | --- | --- |
+| [Logs, dev servers and plan steps in agterm](../../agent_utils/core/snippet_library/agterm-rows.md) | Inside agterm, open long logs and dev servers as rows under the session, and keep the plan step current. | off |
 | [Commit conventions](../../agent_utils/core/snippet_library/commit-conventions.md) | Run the checks first, one focused change per commit, say why in the body, keep other people's uncommitted work. | off |
 | [Visible confirmation questions](../../agent_utils/core/snippet_library/confirmation-questions.md) | A question that blocks work goes on its own last line, starts with a warning sign and is bold. | on |
 | [Open Inbox threads in agterm](../../agent_utils/core/snippet_library/inbox-agterm-companion.md) | Inside agterm, every Inbox write is followed by opening its thread as a companion page of your own session. | on |

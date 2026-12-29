@@ -54,6 +54,28 @@ class WaitingTests(unittest.TestCase):
         self.assertEqual(self.check(message('m1', 'm1', body=ASK, session='x'), sessions=(), threads=('m1',)), ['m1'])
 
 
+class CheckCommandTests(unittest.TestCase):
+    def check(self, command, **extra):
+        return rows.runs_check({'tool_input': {'command': command, **extra}})
+
+    def test_tests_and_builds(self):
+        for command in ('npm test', 'pnpm run test:unit -- --run', 'cd app && make test', 'CI=1 uv run pytest -q | tail -5', './gradlew build',
+                        'python3 -m unittest discover -s tests', 'cargo build --release', 'time go test ./...', 'make', 'docker compose build',
+                        'venv/bin/pytest', 'npx playwright test', 'git status\nnpm run build', ['bash', '-lc', 'cargo test']):
+            self.assertTrue(self.check(command), command)
+
+    def test_other_commands(self):
+        for command in ('grep -rn pytest .', 'npm run dev', 'npm install', 'git commit -m "x && npm test"', 'cat Makefile', 'make clean', 'make -j4 run',
+                        "cat > f <<'EOF'\nnpm test\nEOF", 'vitest --watch', 'pytest --version', 'cargo fmt', 'echo makefile', 'pytest-watcher', '', None, 5):
+            self.assertFalse(self.check(command), command)
+
+    def test_background_and_odd_payloads(self):
+        self.assertFalse(self.check('npm test', run_in_background=True))
+        self.assertFalse(rows.runs_check({}))
+        self.assertFalse(rows.runs_check({'tool_name': 'apply_patch', 'tool_input': {'command': '*** Begin Patch\n make test'}}))
+        self.assertFalse(rows.runs_check({'tool_input': 'npm test'}))
+
+
 class TurnEndTests(unittest.TestCase):
     def end(self, *tasks, asks=()):
         with patch.object(rows, 'waiting', return_value=list(asks)):
@@ -151,6 +173,25 @@ class HookTests(unittest.TestCase):
         self.assertIn('--shape bell', self.lines()[0])
         self.run_hook('claude', 'start', {'session_id': 'c2', 'cwd': str(self.d)})
         self.assertNotIn('step', self.row())
+
+    def test_square_while_claude_tests(self):
+        test = {'session_id': 'c1', 'tool_name': 'Bash', 'tool_input': {'command': 'npm test'}}
+        self.run_hook('claude', 'run', test)
+        self.assertEqual(self.lines(), ['session status active --shape square --color #3b82f6 --target T1'])
+        self.run_hook('claude', 'failed', test)
+        self.assertEqual(self.lines(), ['session status active --blink --target T1'])
+        self.run_hook('claude', 'run', {**test, 'tool_input': {'command': 'ls'}})
+        self.run_hook('claude', 'run', test, OWNER='no')
+        self.assertEqual(self.lines(), [])
+
+    def test_square_while_codex_tests(self):
+        stock = self.script('codex.sh', 'cat >/dev/null; echo "stock $1" >> "$FAKE_LOG"')
+        transcript = self.d/'t.jsonl'; transcript.write_text(json.dumps({'payload': {'id': 'x1', 'source': 'cli'}}) + '\n')
+        payload = {'session_id': 'x1', 'transcript_path': str(transcript), 'tool_name': 'Bash'}
+        self.run_hook('codex', 'run', {**payload, 'tool_input': {'command': 'make test'}}, AGTERM_CODEX_STATUS=str(stock))
+        self.assertEqual(self.lines(), ['stock pre-tool-use', 'session status active --shape square --color #3b82f6 --target T1'])
+        self.run_hook('codex', 'run', {**payload, 'tool_input': {'command': 'ls'}}, AGTERM_CODEX_STATUS=str(stock))
+        self.assertEqual(self.lines(), ['stock pre-tool-use'])
 
     def test_silent_for_workers_and_outside_agterm(self):
         self.run_hook('claude', 'stop', {'session_id': 'c1'}, OWNER='no')

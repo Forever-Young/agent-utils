@@ -14,7 +14,7 @@ hooks (`optional kiro-hooks`). Commands and options: [reference](../reference/ag
 | Icon | Meaning |
 |---|---|
 | Pulsing, default color | The agent works, or its subagents still do |
-| Blue square | A command runs: tests, a build, background work after the agent's turn |
+| Blue square | Tests or a build run, or background work goes on after the agent's turn |
 | Violet bell | A question from this session waits in the Plannotator Inbox |
 | Red triangle | The command you ran failed |
 | Finished star | The turn or the command ended |
@@ -29,6 +29,9 @@ background work by hand after the turn, the square stays until the next prompt.
 command or ends its turn. The step comes from the Inbox checklist or from `agents agent step 3/7 write tests`.
 
 ## Tests and builds
+
+When Claude or Codex runs a common test or build command (`npm test`, `make`, `pytest`, `cargo build` and
+similar), its row shows the blue square until the command ends. For a progress bar, or for your own commands:
 
 ```sh
 agents agterm run -- make test
@@ -52,4 +55,10 @@ agents agterm companion url http://localhost:3000
 agents agterm companion plan docs/plan.md
 ```
 
-They open quietly and close with their session.
+They open quietly and close with their session. To have agents open logs and dev servers and keep the plan step
+current without being asked, add the shared rule:
+
+```sh
+agents admin instructions compose --add agterm-rows        # preview
+agents admin instructions compose --add agterm-rows --yes
+```

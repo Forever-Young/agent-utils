@@ -1,6 +1,6 @@
 """Opt-in agterm row status and hotkeys. Preview by default; --apply writes, --remove undoes.
 
-- Claude (~/.claude/settings.json): the line under the row, and the end-of-turn icon. The Stop entry of agterm's own
+- Claude (~/.claude/settings.json): the line under the row, the test and build icon, and the end-of-turn icon. The Stop entry of agterm's own
   status hooks is replaced, since it always says "completed"; --remove puts it back.
 - Codex (~/.codex/hooks.json): working, waiting and finished through agterm's Codex script, the bell and the line.
   Trust the hooks once with /hooks in Codex.
@@ -30,10 +30,11 @@ CODEX_STOCK = 'agterm-codex-status.sh'
 # Only tools that change files, run commands or write to the Inbox can change the line.
 TOOLS = 'Bash|Edit|MultiEdit|Write|NotebookEdit|mcp__.*plannotator.*'
 CLAUDE = {'SessionStart': ('start', None, False), 'UserPromptSubmit': ('prompt', None, True), 'PostToolUse': ('tool', TOOLS, True),
+          'PreToolUse': ('run', 'Bash', False), 'PostToolUseFailure': ('failed', 'Bash', False),
           'Stop': ('stop', None, False), 'SessionEnd': ('end', None, False)}
-CODEX = {'SessionStart': ('start', None, False), 'UserPromptSubmit': ('prompt', None, False),
+CODEX = {'SessionStart': ('start', None, False), 'UserPromptSubmit': ('prompt', None, False), 'PreToolUse': ('run', None, False),
          'PostToolUse': ('tool', None, False), 'Stop': ('stop', None, False)}
-CODEX_DIRECT = {'PreToolUse': 'pre-tool-use', 'PermissionRequest': 'permission-request'}
+CODEX_DIRECT = {'PermissionRequest': 'permission-request'}
 BEGIN, END = '# BEGIN agent-utils hotkeys', '# END agent-utils hotkeys'
 KEYS = (('Inbox thread', 'cmd+shift+i', 'inbox'), ('Recent sessions', 'ctrl+shift+e', 'recent'))
 
