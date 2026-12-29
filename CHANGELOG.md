@@ -5,6 +5,8 @@ used as the notes of its GitHub release (`scripts/release.py`).
 
 ## [Unreleased]
 
+## [0.1.13] - 2026-12-29
+
 ### Added
 - agterm rows (`agents admin config run optional agterm-rows --yes`): a line with branch, changed files,
   unpushed commits and plan step; a violet bell while a question waits in the Plannotator Inbox; a Claude
